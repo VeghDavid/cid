@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CID - Criminal Investigation Division</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #060c14;
+            color: #e2ecf5;
+            min-height: 100vh;
+        }
+
+        /* Belépési képernyő */
+        .auth-container {
+            max-width: 960px;
+            margin: 28px auto;
+            padding: 0 18px;
+        }
+
+        .auth-header-box {
+            background: #09131e;
+            border: 1px solid #13273b;
+            border-radius: 10px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .badge-circle {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 25%, #233a54, #09131e 72%);
+            border: 2px solid #d4a84f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #f5d68a;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .badge-circle .b-main {
+            font-size: 14px;
+            letter-spacing: 0.8px;
+            line-height: 1.1;
+        }
+
+        .badge-circle .b-sub {
+            font-size: 7px;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 780px) {
+            .auth-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box {
+            background: #09131e;
+            border: 1px solid #13273b;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .box-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #13273b;
+        }
+
+        label {
+            display: block;
+            font-size: 12.5px;
+            color: #8fa3b8;
+            margin-bottom: 5px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 13px;
+            border-radius: 7px;
+            border: 1px solid #193149;
+            background: #060c14;
+            color: #f1f5f9;
+            font-size: 14px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #27c7f0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .btn-blue {
+            background: #1396c2;
+        }
+
+        .btn-blue:hover {
+            background: #19aad9;
+        }
+
+        .btn-green {
+            background: #10b981;
+        }
+
+        .btn-green:hover {
+            background: #14c98d;
+        }
+
+        .btn-red {
+            background: #e14b4b;
+        }
+
+        .btn-red:hover {
+            background: #f05b5b;
+        }
+
+        #statusBanner {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: none;
+        }
+
+        /* Rendszer nézet */
+        #dashboard {
+            display: none;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 880px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: #08111b;
+            border-right: 1px solid #122538;
+            padding: 18px 14px;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #122538;
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.05;
+        }
+
+        .brand-sub {
+            font-size: 10.5px;
+            color: #889eb3;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        .sec-caption {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            color: #788fa6;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-left: 2px;
+        }
+
+        .module-card {
+            background: #0b1826;
+            border: 1px solid #162e46;
+            border-radius: 8px;
+            padding: 11px 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .module-pill {
+            background: #122b44;
+            border: 1px solid #234c75;
+            color: #5ad8fa;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .module-card-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            color: #d6e4f0;
+            text-transform: uppercase;
+        }
+
+        .menu-block {
+            margin-bottom: 16px;
+        }
+
+        .menu-block-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #c2d2e0;
+            padding: 6px 4px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .menu-block-list.hidden {
+            display: none;
+        }
+
+        .side-nav-btn {
+            width: 100%;
+            text-align: left;
+            background: #0a1521;
+            border: 1px solid #13273b;
+            color: #d6e4f0;
+            padding: 11px 14px;
+            border-radius: 7px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .side-nav-btn:hover {
+            background: #0e1e30;
+            border-color: #1e3e5e;
+        }
+
+        .side-nav-btn.active {
+            background: #0f273f;
+            border-color: #27c7f0;
+            color: #ffffff;
+        }
+
+        .content-area {
+            padding: 20px 24px;
+        }
+
+        .duty-tag {
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .duty-on {
+            background: #062e22;
+            color: #34d399;
+            border: 1px solid #10b981;
+        }
+
+        .duty-off {
+            background: #0c1b2a;
+            color: #cbd5e1;
+            border: 1px solid #234261;
+        }
+
+        .mini-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .user-strip {
+            background: #09131e;
+            border: 1px solid #13273b;
+            border-radius: 10px;
+            padding: 15px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(39, 199, 240, 0.12);
+            border: 1px solid rgba(39, 199, 240, 0.4);
+            color: #67e0ff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pane {
+            display: none;
+        }
+
+        .pane.active {
+            display: block;
+        }
+
+        .grid-cases {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 18px;
+        }
+
+        .grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 980px) {
+            .grid-cases, .grid-two {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sub-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .sub-btn {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid #193149;
+            background: #060c14;
+            color: #8fa3b8;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sub-btn.active {
+            background: #0f273f;
+            border-color: #27c7f0;
+            color: #ffffff;
+        }
+
+        .sub-pane {
+            display: none;
+        }
+
+        .sub-pane.active {
+            display: block;
+        }
+
+        .timer-box {
+            background: #060c14;
+            border: 1px solid #162e46;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+            max-width: 320px;
+            margin-bottom: 14px;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: #8fa3b8;
+            margin-bottom: 6px;
+        }
+
+        .timer-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fbbf24;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stop-summary {
+            display: none;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            border-radius: 8px;
+            padding: 13px 15px;
+            margin-top: 14px;
+            font-size: 13.5px;
+            color: #ecfdf5;
+        }
+
+        .log-period-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+            background: rgba(39, 199, 240, 0.12);
+            color: #67e0ff;
+            border: 1px solid rgba(39, 199, 240, 0.35);
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-list li {
+            background: #060c14;
+            border-left: 3px solid #27c7f0;
+            border-radius: 6px;
+            padding: 10px 13px;
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+
+        .rank-item {
+            background: #060c14;
+            border: 1px solid #13273b;
+            border-left: 3px solid #27c7f0;
+            border-radius: 7px;
+            padding: 13px 15px;
+            margin-bottom: 11px;
+        }
+
+        .rank-item h3 {
+            color: #67e0ff;
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .rank-item ul {
+            padding-left: 18px;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .prob-box {
+            margin-top: 6px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 6px;
+            padding: 11px 13px;
+            font-size: 13px;
+            color: #fde68a;
+            line-height: 1.45;
+        }
+
+        .case-card, .row-card {
+            background: #060c14;
+            border-left: 4px solid #27c7f0;
+            border-radius: 6px;
+            padding: 13px 15px;
+            margin-bottom: 11px;
+        }
+
+        .case-card.closed {
+            border-left-color: #10b981;
+            opacity: 0.88;
+        }
+
+        .case-card.high {
+            border-left-color: #ef4444;
+        }
+
+        .profile-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #060c14;
+            border: 1px solid #13273b;
+            border-radius: 7px;
+            padding: 12px 14px;
+            font-size: 13px;
+        }
+
+        .member-duty-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #060c14;
+            border: 1px solid #13273b;
+            border-radius: 7px;
+            padding: 11px 14px;
+            margin-bottom: 9px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BELÉPÉS / REGISZTRÁCIÓ -->
+    <div id="authArea" class="auth-container">
+        <div class="auth-header-box">
+            <div class="badge-circle">
+                <span class="b-main">CID</span>
+                <span class="b-sub">BUREAU</span>
+            </div>
+            <div>
+                <div style="font-size: 21px; font-weight: 800; color: #ffffff;">CID</div>
+                <div style="font-size: 11px; color: #889eb3; letter-spacing: 0.9px; text-transform: uppercase;">
+                    CRIMINAL INVESTIGATION DIVISION • NYOMOZATI RENDSZER
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-grid">
+            <div class="box">
+                <div class="box-title" style="color: #67e0ff;">Belépés</div>
+                <label>Discord név</label>
+                <input type="text" id="loginDc" placeholder="pl. Dave124" oninput="saveHiddenLastName()">
+
+                <label>IC név</label>
+                <input type="text" id="loginIc" placeholder="pl. Dave Darnell" oninput="saveHiddenLastName()">
+
+                <label>Jelszó</label>
+                <input type="password" id="loginPass" placeholder="Add meg a jelszót">
+
+                <label>Jelszó megerősítése</label>
+                <input type="password" id="loginPass2" placeholder="Ismételd meg a jelszót">
+
+                <button type="button" class="btn btn-blue" onclick="doLogin()">Belépés</button>
+            </div>
+
+            <div class="box">
+                <div class="box-title" style="color: #34d399;">Regisztráció</div>
+                <label>Discord név</label>
+                <input type="text" id="regDc" placeholder="Bármilyen Discord név (többször is)">
+
+                <label>IC név</label>
+                <input type="text" id="regIc" placeholder="IC név">
+
+                <label>Jelszó</label>
+                <input type="password" id="regPass" placeholder="Legalább 4 karakter">
+
+                <label>Jelszó megerősítése</label>
+                <input type="password" id="regPass2" placeholder="Jelszó újra">
+
+                <button type="button" class="btn btn-green" onclick="doRegister()">Regisztráció</button>
+            </div>
+        </div>
+
+        <div id="statusBanner"></div>
+    </div>
+
+    <!-- FŐ RENDSZER -->
+    <div id="dashboard">
+        <div class="app-shell" id="appShell">
+            <aside class="sidebar">
+                <div class="brand-row">
+                    <div class="badge-circle">
+                        <span class="b-main">CID</span>
+                        <span class="b-sub">BUREAU</span>
+                    </div>
+                    <div>
+                        <div class="brand-name">CID</div>
+                        <div class="brand-sub">CRIMINAL INVESTIGATION DIVISION</div>
+                    </div>
+                </div>
+
+                <div class="sec-caption">SZOLGÁLATI MODULOK</div>
+                <div class="module-card">
+                    <span class="module-pill">CID</span>
+                    <span class="module-card-label">INVESTIGATION UNIT</span>
+                </div>
+
+                <div class="menu-block">
+                    <div class="menu-block-title" onclick="toggleBlock('blockOverview', 'arrOverview')">
+                        <span>Áttekintés</span>
+                        <span id="arrOverview">⌄</span>
+                    </div>
+                    <div id="blockOverview" class="menu-block-list">
+                        <button type="button" id="btnCases" class="side-nav-btn active" onclick="switchPane('cases')">Nyomozati akták</button>
+                        <button type="button" id="btnDuty" class="side-nav-btn" onclick="switchPane('duty')">Szolgálati idő (Duty)</button>
+                        <button type="button" id="btnIntel" class="side-nav-btn" onclick="switchPane('intel')">CID Szabályzat &amp; Rangok</button>
+                    </div>
+                </div>
+
+                <div class="menu-block">
+                    <div class="menu-block-title" onclick="toggleBlock('blockRoster', 'arrRoster')">
+                        <span>Állomány</span>
+                        <span id="arrRoster">⌄</span>
+                    </div>
+                    <div id="blockRoster" class="menu-block-list">
+                        <button type="button" id="btnRanks" class="side-nav-btn" onclick="switchPane('ranks')">Rangok kiosztása</button>
+                        <button type="button" id="btnProfile" class="side-nav-btn" onclick="switchPane('profile')">Saját profil</button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <div class="user-strip">
+                    <div>
+                        <div id="welcomeName" style="font-size: 19px; font-weight: 800; color: #ffffff;"></div>
+                        <div id="welcomeIc" style="font-size: 12.5px; color: #889eb3; margin-top: 2px;"></div>
+                        <span id="welcomeRank" class="rank-badge">Rang: Chief Of CID</span>
+                    </div>
+                    <div class="user-actions">
+                        <span id="headerDutyBadge" class="duty-tag duty-off">DUTY: KISZÁLLVA</span>
+                        <button type="button" id="headerDutyBtn" class="mini-btn btn-green" onclick="toggleDuty()">Dutyba lépés</button>
+                        <button type="button" class="mini-btn" style="background: #0b1826; border: 1px solid #193149;" onclick="doLogout()">Kijelentkezés</button>
+                    </div>
+                </div>
+
+                <!-- AKTÁK -->
+                <div id="paneCases" class="pane active">
+                    <div class="grid-cases">
+                        <div class="box">
+                            <div class="box-title" style="color: #67e0ff;">+ Új Nyomozati Akta</div>
+                            <label>Ügy megnevezése</label>
+                            <input type="text" id="caseTitle">
+
+                            <label>Gyanúsított(ak) neve</label>
+                            <input type="text" id="caseSuspect">
+
+                            <label>Prioritás</label>
+                            <select id="casePriority">
+                                <option value="normal">Normál</option>
+                                <option value="high">Kiemelt</option>
+                            </select>
+
+                            <label>Részletek / Bizonyítékok</label>
+                            <textarea id="caseDetails" rows="4"></textarea>
+
+                            <button type="button" class="btn btn-blue" onclick="addCase()">Akta rögzítése</button>
+                        </div>
+
+                        <div class="box">
+                            <div class="box-title" style="color: #67e0ff;">Nyilvántartott Nyomozati Akták</div>
+                            <input type="text" id="caseSearch" placeholder="Keresés..." oninput="renderCases()">
+                            <div id="casesContainer"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DUTY -->
+                <div id="paneDuty" class="pane">
+                    <div class="box" style="margin-bottom: 18px;">
+                        <div class="box-title" style="color: #67e0ff;">Duty számláló</div>
+
+                        <div class="timer-box">
+                            <div class="timer-label">Aznapi / aktuális duty számláló</div>
+                            <div id="dutyLiveTimer" class="timer-val">00:00:00</div>
+                        </div>
+
+                        <button type="button" id="dutyMainBtn" class="btn btn-green" style="max-width: 240px;" onclick="toggleDuty()">Dutyba lépés</button>
+                        <div id="dutyStatusText" style="margin-top: 10px; font-size: 13px; color: #889eb3;"></div>
+
+                        <div id="stopSummaryBox" class="stop-summary"></div>
+                    </div>
+
+                    <!-- VEZETŐI DUTY-KEZELÉS (FELSŐ ÉS ALVEZETŐKNEK) -->
+                    <div id="leaderDutyBox" class="box" style="margin-bottom: 18px; display: none;">
+                        <div class="box-title" style="color: #fbbf24;">Vezetői duty-kezelés (mások kidutyztatása)</div>
+                        <p style="color: #889eb3; font-size: 12.5px; margin-bottom: 12px;">
+                            Felső és alvezetői jogosultsággal bárkit kidutyztathatsz (a lezárt időszak bekerül a szolgálati naplóba).
+                        </p>
+                        <div id="leaderDutyMembersContainer"></div>
+                        <div id="leaderDutyFeedback" style="margin-top: 10px; font-size: 13px; color: #34d399;"></div>
+                    </div>
+
+                    <div class="box">
+                        <div class="box-title" style="color: #34d399;">Szolgálati napló</div>
+                        <div id="dutyLogsContainer"></div>
+                    </div>
+                </div>
+
+                <!-- CID SZABÁLYZAT & RANGOK -->
+                <div id="paneIntel" class="pane">
+                    <div class="box">
+                        <div class="box-title" style="color: #67e0ff;">Kedves CID alosztály!</div>
+
+                        <div class="sub-nav">
+                            <button type="button" id="subBtnTasks" class="sub-btn active" onclick="switchSubPane('tasks')">A mi feladatunk</button>
+                            <button type="button" id="subBtnRanks" class="sub-btn" onclick="switchSubPane('ranks')">Rangok és azok feladatai</button>
+                        </div>
+
+                        <div id="subPaneTasks" class="sub-pane active">
+                            <div style="font-weight: 700; color: #67e0ff; margin-bottom: 10px;">A MI FELADATUNK!!!:</div>
+                            <ul class="task-list">
+                                <li><strong>Bűncselekmények kivizsgálása</strong> – például gyilkosság, rablás, betörés, csalás, kábítószeres ügyek.</li>
+                                <li><strong>Helyszíni nyomozás</strong> – bizonyítékok felkutatása és dokumentálása, a helyszínelők munkájának koordinálása.</li>
+                                <li><strong>Tanúk meghallgatása</strong> – információk összegyűjtése a történtekről.</li>
+                                <li><strong>Gyanúsítottak kihallgatása</strong> – a rendelkezésre álló bizonyítékok alapján.</li>
+                                <li><strong>Bizonyítékok összegyűjtése és elemzése</strong> – például kamerafelvételek, telefonos adatok, dokumentumok, tárgyi bizonyítékok.</li>
+                                <li><strong>Háttérkutatás</strong> – személyek, járművek, címek, korábbi ügyek és kapcsolatok ellenőrzése.</li>
+                                <li><strong>Más szervekkel való együttműködés</strong> – például ügyészséggel, más sheriff’s office-okkal, rendőrséggel vagy szövetségi szervekkel.</li>
+                                <li><strong>Elfogatóparancsok előkészítése</strong> – a szükséges bizonyítékok és dokumentáció összeállítása.</li>
+                                <li><strong>Letartóztatások végrehajtása</strong>, amikor erre jogszerűen szükség van.</li>
+                                <li><strong>Ügyiratok készítése</strong> – részletes jelentések írása az egész nyomozásról.</li>
+                            </ul>
+                        </div>
+
+                        <div id="subPaneRanks" class="sub-pane">
+                            <div style="font-weight: 700; color: #67e0ff; margin-bottom: 10px;">Rangok és azok feladataik!</div>
+
+                            <div class="rank-item">
+                                <h3>@Chief Of CID</h3>
+                                <ul>
+                                    <li>Felelős a nyomozati osztály minden lépéséért! (IC-OOC)</li>
+                                    <li>Döntést hoz és felülbírál bármilyen nyomozati lépésben!</li>
+                                    <li>Koordinálja a @CID állomány-t!</li>
+                                </ul>
+                            </div>
+
+                            <div class="rank-item">
+                                <h3>@Detective Captain</h3>
+                                <ul>
+                                    <li>A @Chief Of CID jobb és bal kezei. Max (2 fő)</li>
+                                    <li>Első számú helyettesek ha a @Chief Of CID nem elérhető.</li>
+                                    <li>Döntést hoz és felülbírál bármilyen nyomozati lépésben mint helyettes, elsődleges a @Chief Of CID !</li>
+                                    <li>Javaslatokat tehet a @CID állományon belül a felső vezetőkenk!</li>
+                                    <li>Plusz! @Detective Sergeant @Detective szerepek betöltése!</li>
+                                </ul>
+                            </div>
+
+                            <div class="rank-item">
+                                <h3>@Detective Sergeant</h3>
+                                <ul>
+                                    <li>Oktatási anyagokat készít és végez a @Probationary Detective beosztásnak.</li>
+                                    <li>Vizsgáztatja az alosztály @Probationary Detective tagjait!</li>
+                                    <li>Plusz! @Detective szerepek betöltése!</li>
+                                </ul>
+                            </div>
+
+                            <div class="rank-item">
+                                <h3>@Detective</h3>
+                                <ul>
+                                    <li>Nyomozati tevékenységek végzése.</li>
+                                    <li>Illegális, legális és korrupciós tevékenységek felderítése és naplózása!</li>
+                                    <li>Bizonyítékok összegyűjtése és elemzése.</li>
+                                </ul>
+                            </div>
+
+                            <div class="rank-item" style="border-left-color: #f59e0b;">
+                                <h3 style="color: #fbbf24;">@Probationary Detective</h3>
+                                <div class="prob-box">
+                                    Itt tök őszinte leszek, próbaidős nyomozóként az első és LEGFONTOSABB, csak @Detective -el mehettek ki terepre, egyedül nem lehet nyomoznotok. Ha bármi fontos infót szereztek ami értékes lehetőségetek van előléptetésre!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RANGOK KIOSZTÁSA -->
+                <div id="paneRanks" class="pane">
+                    <div class="grid-two">
+                        <div class="box">
+                            <div class="box-title" style="color: #67e0ff;">Rang kiosztása</div>
+                            <label>Cél fiók</label>
+                            <select id="rankTargetSelect"></select>
+
+                            <label>Rang kiválasztása</label>
+                            <select id="rankPresetSelect" onchange="syncCustomRankInput()">
+                                <option value="Chief Of CID">Chief Of CID</option>
+                                <option value="Detective Captain">Detective Captain</option>
+                                <option value="Detective Sergeant">Detective Sergeant</option>
+                                <option value="Detective">Detective</option>
+                                <option value="Probationary Detective">Probationary Detective</option>
+                                <option value="__custom__">Egyedi rang...</option>
+                            </select>
+
+                            <label>Egyedi rang neve (ha „Egyedi rang...” van kiválasztva)</label>
+                            <input type="text" id="rankCustomInput" placeholder="pl. Egyedi rang">
+
+                            <button type="button" class="btn btn-blue" onclick="assignRank()">Rang kiosztása</button>
+                            <div id="rankFeedback" style="margin-top: 10px; font-size: 13px; color: #34d399;"></div>
+                        </div>
+
+                        <div class="box">
+                            <div class="box-title" style="color: #34d399;">Fiókok rangjai</div>
+                            <div id="ranksListContainer"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SAJÁT PROFIL -->
+                <div id="paneProfile" class="pane">
+                    <div class="box" style="max-width: 540px;">
+                        <div class="box-title" style="color: #f87171;">Saját profil és fiók törlése</div>
+                        <p style="color: #889eb3; font-size: 12.5px; margin-bottom: 12px;">
+                            A fiók törlésekor a fiókhoz tartozó jelszó is törlődik a jelszó-adatbázisból.
+                        </p>
+                        <div id="profilesContainer"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        var USERS_KEY = "cid_users_direct_v1";
+        var PASSWORD_DB_KEY = "cid_password_db_v1";
+        var CASES_KEY = "cid_cases_direct_v1";
+        var HIDDEN_LAST_KEY = "cid_hidden_last_name_v1";
+        var DUTY_LOGS_KEY = "cid_duty_logs_v1";
+        var ACTIVE_DUTY_KEY = "cid_active_duty_v1";
+
+        var memUsers = [];
+        var memPasswordDb = {};
+        var memCases = [];
+        var memDutyLogs = [];
+        var memActiveDuty = null;
+        var memHiddenLast = { dcName: "Dave124", icName: "Dave Darnell" };
+        var activeUser = null;
+        var dutyTickerInterval = null;
+        var lastStopSummaryHtml = "";
+
+        function hashPass(str) {
+            var hash = 0;
+            for (var i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return "sec_" + Math.abs(hash).toString(16);
+        }
+
+        function isLeadershipRank(rankName) {
+            if (!rankName) return false;
+            var r = rankName.toLowerCase();
+            return (
+                r.indexOf("chief") !== -1 ||
+                r.indexOf("captain") !== -1 ||
+                r.indexOf("sergeant") !== -1 ||
+                r.indexOf("commander") !== -1 ||
+                r.indexOf("felső") !== -1 ||
+                r.indexOf("alvezető") !== -1 ||
+                r.indexOf("vezető") !== -1 ||
+                r.indexOf("leader") !== -1
+            );
+        }
+
+        function canManageOthersDuty() {
+            if (!activeUser) return false;
+            if (activeUser.dcName === "Dave124" && activeUser.icName === "Dave Darnell") return true;
+            return isLeadershipRank(activeUser.rank);
+        }
+
+        function toggleBlock(id, arrId) {
+            var el = document.getElementById(id);
+            var arr = document.getElementById(arrId);
+            if (!el) return;
+            el.classList.toggle("hidden");
+            if (arr) {
+                arr.textContent = el.classList.contains("hidden") ? "›" : "⌄";
+            }
+        }
+
+        function loadPasswordDb() {
+            var db = {};
+            try {
+                var raw = localStorage.getItem(PASSWORD_DB_KEY);
+                db = raw ? JSON.parse(raw) : Object.assign({}, memPasswordDb);
+            } catch (e) {
+                db = Object.assign({}, memPasswordDb);
+            }
+            if (!db["owner_dave124"]) {
+                db["owner_dave124"] = {
+                    accountId: "owner_dave124",
+                    passwordHash: hashPass("Cuxfide567"),
+                    updatedAt: Date.now()
+                };
+            }
+            memPasswordDb = db;
+            try { localStorage.setItem(PASSWORD_DB_KEY, JSON.stringify(db)); } catch (e) {}
+            return db;
+        }
+
+        function savePasswordDb(db) {
+            memPasswordDb = db;
+            try { localStorage.setItem(PASSWORD_DB_KEY, JSON.stringify(db)); } catch (e) {}
+        }
+
+        function setAccountPasswordInDb(accountId, rawPassword) {
+            var db = loadPasswordDb();
+            db[accountId] = {
+                accountId: accountId,
+                passwordHash: hashPass(rawPassword),
+                updatedAt: Date.now()
+            };
+            savePasswordDb(db);
+        }
+
+        function getAccountPasswordHashFromDb(accountId) {
+            var db = loadPasswordDb();
+            return db[accountId] ? db[accountId].passwordHash : null;
+        }
+
+        function dropAccountPasswordFromDb(accountId) {
+            var db = loadPasswordDb();
+            if (db[accountId]) {
+                delete db[accountId];
+            }
+            savePasswordDb(db);
+        }
+
+        function loadHiddenLast() {
+            var fallback = { dcName: "Dave124", icName: "Dave Darnell" };
+            try {
+                var raw = localStorage.getItem(HIDDEN_LAST_KEY);
+                memHiddenLast = raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                memHiddenLast = fallback;
+            }
+            return memHiddenLast;
+        }
+
+        function saveHiddenLastName() {
+            var dc = document.getElementById("loginDc").value.trim();
+            var ic = document.getElementById("loginIc").value.trim();
+            memHiddenLast = { dcName: dc, icName: ic };
+            try { localStorage.setItem(HIDDEN_LAST_KEY, JSON.stringify(memHiddenLast)); } catch (e) {}
+        }
+
+        function setHiddenLastName(dc, ic) {
+            memHiddenLast = { dcName: dc, icName: ic };
+            try { localStorage.setItem(HIDDEN_LAST_KEY, JSON.stringify(memHiddenLast)); } catch (e) {}
+        }
+
+        function clearHiddenLastNameIfMatches(dc, ic) {
+            var last = loadHiddenLast();
+            if (
+                last.dcName && last.icName &&
+                last.dcName.toLowerCase() === dc.toLowerCase() &&
+                last.icName.toLowerCase() === ic.toLowerCase()
+            ) {
+                setHiddenLastName("", "");
+                document.getElementById("loginDc").value = "";
+                document.getElementById("loginIc").value = "";
+            }
+        }
+
+        function applyHiddenLastNameToLogin() {
+            var last = loadHiddenLast();
+            if (last.dcName) {
+                document.getElementById("loginDc").value = last.dcName;
+            }
+            if (last.icName) {
+                document.getElementById("loginIc").value = last.icName;
+            }
+        }
+
+        function saveUsersList(list) {
+            memUsers = list;
+            try { localStorage.setItem(USERS_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function loadUsers() {
+            var owner = {
+                id: "owner_dave124",
+                dcName: "Dave124",
+                icName: "Dave Darnell",
+                rank: "Chief Of CID"
+            };
+            var list = [];
+            try {
+                var raw = localStorage.getItem(USERS_KEY);
+                list = raw ? JSON.parse(raw) : memUsers.slice();
+            } catch (e) {
+                list = memUsers.slice();
+            }
+            for (var i = 0; i < list.length; i++) {
+                if (!list[i].id) {
+                    list[i].id = "prof_" + i + "_" + Math.floor(Math.random() * 100000);
+                }
+                if (!list[i].rank) {
+                    list[i].rank = (list[i].dcName === "Dave124" && list[i].icName === "Dave Darnell") ? "Chief Of CID" : "Probationary Detective";
+                }
+                if (list[i].passHash && !getAccountPasswordHashFromDb(list[i].id)) {
+                    var db = loadPasswordDb();
+                    db[list[i].id] = {
+                        accountId: list[i].id,
+                        passwordHash: list[i].passHash,
+                        updatedAt: Date.now()
+                    };
+                    savePasswordDb(db);
+                }
+                delete list[i].passHash;
+            }
+            var hasOwner = false;
+            for (var j = 0; j < list.length; j++) {
+                if (list[j].dcName === "Dave124" && list[j].icName === "Dave Darnell") {
+                    hasOwner = true;
+                    break;
+                }
+            }
+            if (!hasOwner) {
+                list.unshift(owner);
+                setAccountPasswordInDb(owner.id, "Cuxfide567");
+            }
+            saveUsersList(list);
+            return list;
+        }
+
+        function refreshActiveUserFromStorage() {
+            if (!activeUser) return;
+            var users = loadUsers();
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].id === activeUser.id) {
+                    activeUser = users[i];
+                    break;
+                }
+            }
+            updateWelcomeBanner();
+        }
+
+        function updateWelcomeBanner() {
+            if (!activeUser) return;
+            document.getElementById("welcomeName").textContent = activeUser.icName;
+            document.getElementById("welcomeIc").textContent = "IC név: " + activeUser.icName + "  |  Discord: " + activeUser.dcName;
+            document.getElementById("welcomeRank").textContent = "Rang: " + (activeUser.rank || "Probationary Detective");
+        }
+
+        function switchPane(name) {
+            var panes = ["Cases", "Duty", "Intel", "Ranks", "Profile"];
+            for (var i = 0; i < panes.length; i++) {
+                var p = panes[i];
+                document.getElementById("pane" + p).classList.remove("active");
+                document.getElementById("btn" + p).classList.remove("active");
+            }
+
+            if (name === "duty") {
+                document.getElementById("paneDuty").classList.add("active");
+                document.getElementById("btnDuty").classList.add("active");
+                renderDutyTab();
+            } else if (name === "intel") {
+                document.getElementById("paneIntel").classList.add("active");
+                document.getElementById("btnIntel").classList.add("active");
+            } else if (name === "ranks") {
+                document.getElementById("paneRanks").classList.add("active");
+                document.getElementById("btnRanks").classList.add("active");
+                renderRankAssignTab();
+            } else if (name === "profile") {
+                document.getElementById("paneProfile").classList.add("active");
+                document.getElementById("btnProfile").classList.add("active");
+                renderProfiles();
+            } else {
+                document.getElementById("paneCases").classList.add("active");
+                document.getElementById("btnCases").classList.add("active");
+                renderCases();
+            }
+        }
+
+        function switchSubPane(sub) {
+            document.getElementById("subPaneTasks").classList.remove("active");
+            document.getElementById("subPaneRanks").classList.remove("active");
+            document.getElementById("subBtnTasks").classList.remove("active");
+            document.getElementById("subBtnRanks").classList.remove("active");
+
+            if (sub === "ranks") {
+                document.getElementById("subPaneRanks").classList.add("active");
+                document.getElementById("subBtnRanks").classList.add("active");
+            } else {
+                document.getElementById("subPaneTasks").classList.add("active");
+                document.getElementById("subBtnTasks").classList.add("active");
+            }
+        }
+
+        function syncCustomRankInput() {
+            var sel = document.getElementById("rankPresetSelect").value;
+            var inp = document.getElementById("rankCustomInput");
+            if (sel === "__custom__") {
+                inp.focus();
+            }
+        }
+
+        function renderRankAssignTab() {
+            var users = loadUsers();
+            var selectEl = document.getElementById("rankTargetSelect");
+            var prevVal = selectEl.value;
+            var opts = "";
+            for (var i = 0; i < users.length; i++) {
+                var u = users[i];
+                opts += '<option value="' + u.id + '">' + u.icName + ' (DC: ' + u.dcName + ') – jelenlegi: ' + (u.rank || "Probationary Detective") + '</option>';
+            }
+            selectEl.innerHTML = opts;
+            if (prevVal) {
+                selectEl.value = prevVal;
+            }
+            if (!selectEl.value && activeUser) {
+                selectEl.value = activeUser.id;
+            }
+
+            var listEl = document.getElementById("ranksListContainer");
+            var html = "";
+            for (var j = 0; j < users.length; j++) {
+                var usr = users[j];
+                html += '<div class="row-card">' +
+                    '<div style="font-weight:bold; color:#ffffff;">' + usr.icName + ' <span style="color:#889eb3; font-weight:normal; font-size:12px;">(DC: ' + usr.dcName + ')</span></div>' +
+                    '<div style="font-size:12px; color:#67e0ff; margin-top:4px;">Rang: <strong>' + (usr.rank || "Probationary Detective") + '</strong></div>' +
+                '</div>';
+            }
+            listEl.innerHTML = html || '<p style="color:#889eb3;">Nincs fiók.</p>';
+        }
+
+        function assignRank() {
+            var targetId = document.getElementById("rankTargetSelect").value;
+            var preset = document.getElementById("rankPresetSelect").value;
+            var custom = document.getElementById("rankCustomInput").value.trim();
+            var chosenRank = preset === "__custom__" ? custom : preset;
+
+            if (!targetId) return;
+            if (!chosenRank) {
+                document.getElementById("rankFeedback").style.color = "#f87171";
+                document.getElementById("rankFeedback").textContent = "Add meg az egyedi rang nevét!";
+                return;
+            }
+
+            var users = loadUsers();
+            var updatedName = "";
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].id === targetId) {
+                    users[i].rank = chosenRank;
+                    updatedName = users[i].icName;
+                }
+            }
+            saveUsersList(users);
+            refreshActiveUserFromStorage();
+            renderRankAssignTab();
+            renderDutyTab();
+            document.getElementById("rankTargetSelect").value = targetId;
+
+            document.getElementById("rankFeedback").style.color = "#34d399";
+            document.getElementById("rankFeedback").textContent = "Kiosztva: " + updatedName + " -> " + chosenRank;
+        }
+
+        function loadDutyLogs() {
+            try {
+                var raw = localStorage.getItem(DUTY_LOGS_KEY);
+                memDutyLogs = raw ? JSON.parse(raw) : memDutyLogs.slice();
+            } catch (e) {}
+            return memDutyLogs;
+        }
+
+        function saveDutyLogs(logs) {
+            memDutyLogs = logs;
+            try { localStorage.setItem(DUTY_LOGS_KEY, JSON.stringify(logs)); } catch (e) {}
+        }
+
+        function loadActiveDuty() {
+            try {
+                var raw = localStorage.getItem(ACTIVE_DUTY_KEY);
+                memActiveDuty = raw ? JSON.parse(raw) : memActiveDuty;
+            } catch (e) {}
+            return memActiveDuty;
+        }
+
+        function saveActiveDuty(dutyObj) {
+            memActiveDuty = dutyObj;
+            try {
+                if (dutyObj) {
+                    localStorage.setItem(ACTIVE_DUTY_KEY, JSON.stringify(dutyObj));
+                } else {
+                    localStorage.removeItem(ACTIVE_DUTY_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function formatDurationHms(ms) {
+            if (!ms || ms < 0) ms = 0;
+            var totalSec = Math.floor(ms / 1000);
+            var h = Math.floor(totalSec / 3600);
+            var m = Math.floor((totalSec % 3600) / 60);
+            var s = totalSec % 60;
+            return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+        }
+
+        function formatDurationHuman(ms) {
+            if (!ms || ms < 0) ms = 0;
+            var totalSec = Math.floor(ms / 1000);
+            var h = Math.floor(totalSec / 3600);
+            var m = Math.floor((totalSec % 3600) / 60);
+            var s = totalSec % 60;
+            return h + "ó " + m + "p " + s + "mp";
+        }
+
+        function computePeriodTotals(accountId, nowTs) {
+            var sevenDaysAgo = nowTs - (7 * 24 * 60 * 60 * 1000);
+            var thirtyDaysAgo = nowTs - (30 * 24 * 60 * 60 * 1000);
+            var logs = loadDutyLogs().filter(function(l) { return l.accountId === accountId; });
+
+            var sum7 = 0;
+            var sum30 = 0;
+
+            for (var i = 0; i < logs.length; i++) {
+                var item = logs[i];
+                var refTime = item.endTime || item.startTime;
+                if (refTime >= sevenDaysAgo) {
+                    sum7 += item.durationMs || 0;
+                }
+                if (refTime >= thirtyDaysAgo) {
+                    sum30 += item.durationMs || 0;
+                }
+            }
+
+            return { sum7: sum7, sum30: sum30 };
+        }
+
+        function toggleDuty() {
+            if (!activeUser) return;
+            var currentDuty = loadActiveDuty();
+
+            if (!currentDuty) {
+                lastStopSummaryHtml = "";
+                var started = {
+                    accountId: activeUser.id,
+                    icName: activeUser.icName,
+                    dcName: activeUser.dcName,
+                    startTime: Date.now()
+                };
+                saveActiveDuty(started);
+                ensureDutyTicker();
+                renderDutyIndicators();
+                renderDutyTab();
+                return;
+            }
+
+            if (currentDuty.accountId !== activeUser.id) {
+                if (canManageOthersDuty()) {
+                    kickMemberFromDuty(currentDuty.accountId);
+                } else {
+                    alert("Jelenleg más fiók van dutyban (" + currentDuty.icName + "). Csak felső vagy alvezető tudja kidutyztatni.");
+                }
+                return;
+            }
+
+            var endTime = Date.now();
+            var durationMs = Math.max(0, endTime - currentDuty.startTime);
+            var logs = loadDutyLogs();
+            logs.unshift({
+                id: "duty_" + Date.now(),
+                accountId: currentDuty.accountId,
+                icName: currentDuty.icName,
+                dcName: currentDuty.dcName,
+                startTime: currentDuty.startTime,
+                endTime: endTime,
+                durationMs: durationMs,
+                closedBy: null
+            });
+            saveDutyLogs(logs);
+            saveActiveDuty(null);
+
+            var totals = computePeriodTotals(activeUser.id, endTime);
+            lastStopSummaryHtml =
+                '<div style="font-weight:bold; color:#34d399; margin-bottom:5px;">Duty leállítva! Mostani idő: ' + formatDurationHuman(durationMs) + '</div>' +
+                '<div>7 napos összesített duty idő: <strong>' + formatDurationHuman(totals.sum7) + '</strong></div>' +
+                '<div style="margin-top:3px;">1 hónapos (30 napos) összesített duty idő: <strong>' + formatDurationHuman(totals.sum30) + '</strong></div>';
+
+            renderDutyIndicators();
+            renderDutyTab();
+        }
+
+        function kickMemberFromDuty(targetAccountId) {
+            if (!activeUser || !canManageOthersDuty()) return;
+            var currentDuty = loadActiveDuty();
+            if (!currentDuty || currentDuty.accountId !== targetAccountId) return;
+
+            var endTime = Date.now();
+            var durationMs = Math.max(0, endTime - currentDuty.startTime);
+            var logs = loadDutyLogs();
+            logs.unshift({
+                id: "duty_" + Date.now(),
+                accountId: currentDuty.accountId,
+                icName: currentDuty.icName,
+                dcName: currentDuty.dcName,
+                startTime: currentDuty.startTime,
+                endTime: endTime,
+                durationMs: durationMs,
+                closedBy: activeUser.icName + " (" + (activeUser.rank || "Vezető") + ")"
+            });
+            saveDutyLogs(logs);
+            saveActiveDuty(null);
+
+            var fb = document.getElementById("leaderDutyFeedback");
+            if (fb) {
+                fb.style.color = "#34d399";
+                fb.textContent = "Kidutyztatva: " + currentDuty.icName + " (" + formatDurationHuman(durationMs) + ").";
+            }
+
+            renderDutyIndicators();
+            renderDutyTab();
+        }
+
+        function putMemberOnDutyByLeader(targetAccountId) {
+            if (!activeUser || !canManageOthersDuty()) return;
+            var currentDuty = loadActiveDuty();
+            if (currentDuty) {
+                if (currentDuty.accountId === targetAccountId) return;
+                alert("Előbb dutyztasd ki a jelenleg dutyban lévő személyt (" + currentDuty.icName + ").");
+                return;
+            }
+
+            var users = loadUsers();
+            var target = null;
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].id === targetAccountId) {
+                    target = users[i];
+                    break;
+                }
+            }
+            if (!target) return;
+
+            saveActiveDuty({
+                accountId: target.id,
+                icName: target.icName,
+                dcName: target.dcName,
+                startTime: Date.now()
+            });
+
+            var fb = document.getElementById("leaderDutyFeedback");
+            if (fb) {
+                fb.style.color = "#67e0ff";
+                fb.textContent = "Dutyba léptetve: " + target.icName + ".";
+            }
+
+            ensureDutyTicker();
+            renderDutyIndicators();
+            renderDutyTab();
+        }
+
+        function renderLeaderDutyPanel() {
+            var box = document.getElementById("leaderDutyBox");
+            var cont = document.getElementById("leaderDutyMembersContainer");
+            if (!box || !cont || !activeUser) return;
+
+            if (!canManageOthersDuty()) {
+                box.style.display = "none";
+                cont.innerHTML = "";
+                return;
+            }
+
+            box.style.display = "block";
+            var users = loadUsers();
+            var activeDuty = loadActiveDuty();
+            var now = Date.now();
+            var html = "";
+
+            for (var i = 0; i < users.length; i++) {
+                var u = users[i];
+                if (u.id === activeUser.id) continue;
+
+                var isOnDuty = !!(activeDuty && activeDuty.accountId === u.id);
+                var statusBadge = isOnDuty
+                    ? '<span class="duty-tag duty-on">DUTYBAN (' + formatDurationHms(now - activeDuty.startTime) + ')</span>'
+                    : '<span class="duty-tag duty-off">KISZÁLLVA</span>';
+
+                var actionBtn = isOnDuty
+                    ? '<button type="button" class="mini-btn btn-red" onclick="kickMemberFromDuty(\'' + u.id + '\')">Kidutyztatás</button>'
+                    : '<button type="button" class="mini-btn btn-green" onclick="putMemberOnDutyByLeader(\'' + u.id + '\')">Dutyba léptetés</button>';
+
+                html += '<div class="member-duty-row">' +
+                    '<div>' +
+                        '<strong style="color:#ffffff;">' + u.icName + '</strong> ' +
+                        '<span style="color:#889eb3; font-size:12px;">(DC: ' + u.dcName + ' • ' + (u.rank || "Probationary Detective") + ')</span>' +
+                    '</div>' +
+                    '<div style="display:flex; align-items:center; gap:8px;">' +
+                        statusBadge +
+                        actionBtn +
+                    '</div>' +
+                '</div>';
+            }
+
+            cont.innerHTML = html || '<p style="color:#889eb3; font-size:13px;">Nincs más regisztrált fiók.</p>';
+        }
+
+        function renderDutyIndicators() {
+            var badge = document.getElementById("headerDutyBadge");
+            var hBtn = document.getElementById("headerDutyBtn");
+            var mBtn = document.getElementById("dutyMainBtn");
+            var statusTxt = document.getElementById("dutyStatusText");
+            var activeDuty = loadActiveDuty();
+            var isMyDuty = !!(activeUser && activeDuty && activeDuty.accountId === activeUser.id);
+
+            if (isMyDuty) {
+                badge.textContent = "DUTY: SZOLGÁLATBAN";
+                badge.className = "duty-tag duty-on";
+                hBtn.textContent = "Dutyból kilépés";
+                hBtn.className = "mini-btn btn-red";
+                if (mBtn) {
+                    mBtn.textContent = "Dutyból kilépés";
+                    mBtn.className = "btn btn-red";
+                }
+                if (statusTxt) {
+                    statusTxt.textContent = "Aznapi duty fut (" + new Date(activeDuty.startTime).toLocaleTimeString("hu-HU") + " óta).";
+                }
+            } else {
+                badge.textContent = "DUTY: KISZÁLLVA";
+                badge.className = "duty-tag duty-off";
+                hBtn.textContent = "Dutyba lépés";
+                hBtn.className = "mini-btn btn-green";
+                if (mBtn) {
+                    mBtn.textContent = "Dutyba lépés";
+                    mBtn.className = "btn btn-green";
+                }
+                if (statusTxt) {
+                    if (activeDuty && canManageOthersDuty()) {
+                        statusTxt.textContent = "Jelenleg " + activeDuty.icName + " van dutyban — vezetőként alább kidutyztathatod.";
+                    } else {
+                        statusTxt.textContent = "Jelenleg nem vagy dutyban.";
+                    }
+                }
+            }
+        }
+
+        function renderDutyTab() {
+            if (!activeUser) return;
+            renderDutyIndicators();
+            renderLeaderDutyPanel();
+
+            var now = Date.now();
+            var activeDuty = loadActiveDuty();
+            var isMyDuty = !!(activeDuty && activeDuty.accountId === activeUser.id);
+            var liveMs = isMyDuty ? Math.max(0, now - activeDuty.startTime) : 0;
+
+            document.getElementById("dutyLiveTimer").textContent = formatDurationHms(liveMs);
+
+            var summaryBox = document.getElementById("stopSummaryBox");
+            if (!isMyDuty && lastStopSummaryHtml) {
+                summaryBox.innerHTML = lastStopSummaryHtml;
+                summaryBox.style.display = "block";
+            } else {
+                summaryBox.style.display = "none";
+                summaryBox.innerHTML = "";
+            }
+
+            var logs = loadDutyLogs().filter(function(l) { return l.accountId === activeUser.id; });
+            var logsContainer = document.getElementById("dutyLogsContainer");
+            if (logs.length === 0) {
+                logsContainer.innerHTML = '<p style="color:#889eb3; font-size:13px;">Még nincs lezárt szolgálati időszakod.</p>';
+                return;
+            }
+
+            var totals = computePeriodTotals(activeUser.id, now);
+            var sevenDaysAgo = now - (7 * 24 * 60 * 60 * 1000);
+            var thirtyDaysAgo = now - (30 * 24 * 60 * 60 * 1000);
+
+            var html = "";
+            for (var j = 0; j < logs.length; j++) {
+                var lg = logs[j];
+                var refTime = lg.endTime || lg.startTime;
+                var in7 = refTime >= sevenDaysAgo;
+                var in30 = refTime >= thirtyDaysAgo;
+
+                var periodText = "";
+                if (in7) {
+                    periodText = "7 nap: " + formatDurationHuman(totals.sum7) + " | 1 hónap: " + formatDurationHuman(totals.sum30);
+                } else if (in30) {
+                    periodText = "1 hónap: " + formatDurationHuman(totals.sum30);
+                } else {
+                    periodText = "1 hónapon túli";
+                }
+
+                var closedByText = lg.closedBy ? '  •  Kidutyztatta: <span style="color:#fbbf24;">' + lg.closedBy + '</span>' : "";
+
+                html += '<div class="row-card" style="border-left-color:#10b981;">' +
+                    '<strong style="color:#34d399;">' + formatDurationHuman(lg.durationMs) + '</strong>' +
+                    '<span class="log-period-pill">' + periodText + '</span>' +
+                    '<div style="color:#889eb3; font-size:12px; margin-top:4px;">' +
+                        new Date(lg.startTime).toLocaleString("hu-HU") + ' – ' + new Date(lg.endTime).toLocaleTimeString("hu-HU") + closedByText +
+                    '</div>' +
+                '</div>';
+            }
+            logsContainer.innerHTML = html;
+        }
+
+        function ensureDutyTicker() {
+            if (dutyTickerInterval) return;
+            dutyTickerInterval = setInterval(function() {
+                if (activeUser && document.getElementById("paneDuty").classList.contains("active")) {
+                    var activeDuty = loadActiveDuty();
+                    var isMyDuty = !!(activeDuty && activeDuty.accountId === activeUser.id);
+                    var liveMs = isMyDuty ? Math.max(0, Date.now() - activeDuty.startTime) : 0;
+                    document.getElementById("dutyLiveTimer").textContent = formatDurationHms(liveMs);
+                } else if (activeUser) {
+                    renderDutyIndicators();
+                }
+            }, 1000);
+        }
+
+        function loadCases() {
+            try {
+                var raw = localStorage.getItem(CASES_KEY);
+                memCases = raw ? JSON.parse(raw) : memCases.slice();
+            } catch (e) {}
+            return memCases;
+        }
+
+        function saveCases(list) {
+            memCases = list;
+            try { localStorage.setItem(CASES_KEY, JSON.stringify(list)); } catch (e) {}
+            renderCases();
+        }
+
+        loadUsers();
+        loadPasswordDb();
+        loadDutyLogs();
+        loadActiveDuty();
+        applyHiddenLastNameToLogin();
+        ensureDutyTicker();
+
+        function showStatus(msg, success) {
+            var banner = document.getElementById("statusBanner");
+            banner.style.display = "block";
+            banner.style.background = success ? "rgba(16, 185, 129, 0.2)" : "rgba(239, 68, 68, 0.2)";
+            banner.style.color = success ? "#34d399" : "#f87171";
+            banner.textContent = msg;
+        }
+
+        function doRegister() {
+            var dc = document.getElementById("regDc").value.trim();
+            var ic = document.getElementById("regIc").value.trim();
+            var p1 = document.getElementById("regPass").value;
+            var p2 = document.getElementById("regPass2").value;
+
+            if (!dc || !ic || !p1 || !p2) {
+                showStatus("Minden mezőt tölts ki a regisztrációhoz!", false);
+                return;
+            }
+            if (p1 !== p2) {
+                showStatus("A két jelszó nem egyezik!", false);
+                return;
+            }
+            if (p1.length < 4) {
+                showStatus("A jelszó legyen legalább 4 karakter!", false);
+                return;
+            }
+
+            var newAccountId = "prof_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+            var users = loadUsers();
+            users.push({
+                id: newAccountId,
+                dcName: dc,
+                icName: ic,
+                rank: "Probationary Detective"
+            });
+            saveUsersList(users);
+            setAccountPasswordInDb(newAccountId, p1);
+
+            setHiddenLastName(dc, ic);
+            document.getElementById("loginDc").value = dc;
+            document.getElementById("loginIc").value = ic;
+
+            document.getElementById("regDc").value = "";
+            document.getElementById("regIc").value = "";
+            document.getElementById("regPass").value = "";
+            document.getElementById("regPass2").value = "";
+            showStatus("Sikeres regisztráció! A jelszó bekerült a jelszó-adatbázisba.", true);
+            if (activeUser) {
+                renderProfiles();
+                renderRankAssignTab();
+                renderDutyTab();
+            }
+        }
+
+        function doLogin() {
+            var dc = document.getElementById("loginDc").value.trim();
+            var ic = document.getElementById("loginIc").value.trim();
+            var p1 = document.getElementById("loginPass").value;
+            var p2 = document.getElementById("loginPass2").value;
+
+            if (!dc || !ic) {
+                showStatus("Add meg a Discord nevet és az IC nevet!", false);
+                return;
+            }
+            if (!p1 || !p2) {
+                showStatus("Add meg a jelszót és a megerősítését!", false);
+                return;
+            }
+            if (p1 !== p2) {
+                showStatus("A jelszó és a megerősítő jelszó nem egyezik!", false);
+                return;
+            }
+
+            var users = loadUsers();
+            var found = null;
+            for (var i = 0; i < users.length; i++) {
+                if (
+                    users[i].dcName.toLowerCase() === dc.toLowerCase() &&
+                    users[i].icName.toLowerCase() === ic.toLowerCase()
+                ) {
+                    var storedHash = getAccountPasswordHashFromDb(users[i].id);
+                    if (storedHash && storedHash === hashPass(p1)) {
+                        found = users[i];
+                        break;
+                    }
+                }
+            }
+
+            if (!found) {
+                showStatus("Hibás adatok! Regisztrálj jobb oldalon, vagy ellenőrizd a jelszót.", false);
+                return;
+            }
+
+            setHiddenLastName(found.dcName, found.icName);
+            document.getElementById("loginPass").value = "";
+            document.getElementById("loginPass2").value = "";
+
+            activeUser = found;
+            lastStopSummaryHtml = "";
+            document.getElementById("authArea").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+            updateWelcomeBanner();
+            renderDutyIndicators();
+            switchPane("cases");
+        }
+
+        function doLogout() {
+            activeUser = null;
+            lastStopSummaryHtml = "";
+            document.getElementById("dashboard").style.display = "none";
+            document.getElementById("authArea").style.display = "block";
+            applyHiddenLastNameToLogin();
+        }
+
+        function deleteProfile(profileId) {
+            if (!activeUser || activeUser.id !== profileId) return;
+
+            if (!confirm("Teljesen törlöd a saját fiókodat (" + activeUser.icName + " / " + activeUser.dcName + ")? A fiókhoz tartozó jelszó is törlődik.")) {
+                return;
+            }
+
+            var targetDc = activeUser.dcName;
+            var targetIc = activeUser.icName;
+
+            var currentDuty = loadActiveDuty();
+            if (currentDuty && currentDuty.accountId === profileId) {
+                saveActiveDuty(null);
+            }
+
+            var users = loadUsers();
+            var remaining = users.filter(function(u) { return u.id !== profileId; });
+            saveUsersList(remaining);
+
+            dropAccountPasswordFromDb(profileId);
+            clearHiddenLastNameIfMatches(targetDc, targetIc);
+
+            doLogout();
+            showStatus("A fiók és a hozzá tartozó jelszó teljesen törölve lett.", true);
+        }
+
+        function renderProfiles() {
+            var container = document.getElementById("profilesContainer");
+            if (!activeUser) {
+                container.innerHTML = "";
+                return;
+            }
+
+            container.innerHTML =
+                '<div class="profile-box">' +
+                    '<div>' +
+                        '<div style="font-weight:bold; color:#ffffff;">' + activeUser.icName + '</div>' +
+                        '<div style="color:#889eb3; font-size:12px;">DC: ' + activeUser.dcName + '  •  Rang: ' + (activeUser.rank || "Probationary Detective") + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="mini-btn btn-red" onclick="deleteProfile(\'' + activeUser.id + '\')">Fiók törlése</button>' +
+                '</div>';
+        }
+
+        function addCase() {
+            if (!activeUser) return;
+            var title = document.getElementById("caseTitle").value.trim();
+            var suspect = document.getElementById("caseSuspect").value.trim();
+            var priority = document.getElementById("casePriority").value;
+            var details = document.getElementById("caseDetails").value.trim();
+
+            if (!title || !suspect || !details) {
+                alert("Tölts ki minden mezőt az aktához!");
+                return;
+            }
+
+            var list = loadCases();
+            list.unshift({
+                id: "CID-" + Math.floor(1000 + Math.random() * 9000),
+                title: title,
+                suspect: suspect,
+                priority: priority,
+                details: details,
+                by: activeUser.icName + " (" + activeUser.dcName + ")",
+                status: "NYITOTT",
+                date: new Date().toLocaleString("hu-HU")
+            });
+            saveCases(list);
+
+            document.getElementById("caseTitle").value = "";
+            document.getElementById("caseSuspect").value = "";
+            document.getElementById("caseDetails").value = "";
+        }
+
+        function toggleCase(id) {
+            var list = loadCases();
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].id === id) {
+                    list[i].status = list[i].status === "NYITOTT" ? "LEZÁRT" : "NYITOTT";
+                }
+            }
+            saveCases(list);
+        }
+
+        function deleteCase(id) {
+            if (!confirm("Biztosan törlöd ezt az aktát?")) return;
+            var list = loadCases().filter(function(c) { return c.id !== id; });
+            saveCases(list);
+        }
+
+        function renderCases() {
+            var q = document.getElementById("caseSearch").value.toLowerCase();
+            var container = document.getElementById("casesContainer");
+            var list = loadCases().filter(function(c) {
+                return c.id.toLowerCase().indexOf(q) !== -1 ||
+                       c.title.toLowerCase().indexOf(q) !== -1 ||
+                       c.suspect.toLowerCase().indexOf(q) !== -1 ||
+                       c.by.toLowerCase().indexOf(q) !== -1;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = '<p style="color:#889eb3;">Nincs akta.</p>';
+                return;
+            }
+
+            var html = "";
+            for (var i = 0; i < list.length; i++) {
+                var c = list[i];
+                var cls = c.status === "LEZÁRT" ? "closed" : (c.priority === "high" ? "high" : "");
+                var statusColor = c.status === "LEZÁRT" ? "#10b981" : "#f59e0b";
+                var btnText = c.status === "LEZÁRT" ? "Újranyitás" : "Lezárás";
+                html += '<div class="case-card ' + cls + '">' +
+                    '<div style="display:flex;justify-content:space-between;font-weight:bold;">' +
+                        '<span style="color:#67e0ff;">[' + c.id + '] ' + c.title + '</span>' +
+                        '<span style="color:' + statusColor + ';">' + c.status + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:13px;color:#889eb3;margin-top:4px;">Gyanúsított: ' + c.suspect + ' | Rögzítette: ' + c.by + '</div>' +
+                    '<div style="margin:10px 0;white-space:pre-wrap;">' + c.details + '</div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#889eb3;border-top:1px solid #13273b;padding-top:8px;">' +
+                        '<span>' + c.date + '</span>' +
+                        '<div>' +
+                            '<button type="button" class="mini-btn" style="background:#13273b;" onclick="toggleCase(\'' + c.id + '\')">' + btnText + '</button>' +
+                            '<button type="button" class="mini-btn btn-red" style="margin-left:6px;" onclick="deleteCase(\'' + c.id + '\')">Törlés</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
