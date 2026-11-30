@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CID - Criminal Investigation Division</title>
+    <!-- Firebase SDK-k -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -38,12 +41,6 @@
             margin-bottom: 18px;
         }
 
-        .auth-brand-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
         .badge-circle {
             width: 62px;
             height: 62px;
@@ -72,28 +69,14 @@
             margin-top: 2px;
         }
 
-        .link-chip-bar {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .direct-link-pill {
-            display: inline-block;
-            text-decoration: none;
-            background: #0b1826;
-            border: 1px solid #193149;
-            color: #67e0ff;
-            padding: 7px 12px;
-            border-radius: 7px;
-            font-size: 12px;
+        .sync-pill {
+            font-size: 11.5px;
             font-weight: 700;
-        }
-
-        .direct-link-pill:hover {
-            border-color: #27c7f0;
-            background: #0f273f;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #0b1826;
+            border: 1px solid #1e3e5e;
+            color: #67e0ff;
         }
 
         .auth-grid {
@@ -158,29 +141,14 @@
             cursor: pointer;
         }
 
-        .btn-blue {
-            background: #1396c2;
-        }
+        .btn-blue { background: #1396c2; }
+        .btn-blue:hover { background: #19aad9; }
 
-        .btn-blue:hover {
-            background: #19aad9;
-        }
+        .btn-green { background: #10b981; }
+        .btn-green:hover { background: #14c98d; }
 
-        .btn-green {
-            background: #10b981;
-        }
-
-        .btn-green:hover {
-            background: #14c98d;
-        }
-
-        .btn-red {
-            background: #e14b4b;
-        }
-
-        .btn-red:hover {
-            background: #f05b5b;
-        }
+        .btn-red { background: #e14b4b; }
+        .btn-red:hover { background: #f05b5b; }
 
         #statusBanner {
             margin-top: 14px;
@@ -301,10 +269,8 @@
             display: none;
         }
 
-        .side-nav-link {
+        .side-nav-btn {
             width: 100%;
-            text-decoration: none;
-            display: block;
             text-align: left;
             background: #0a1521;
             border: 1px solid #13273b;
@@ -317,12 +283,12 @@
             margin-bottom: 8px;
         }
 
-        .side-nav-link:hover {
+        .side-nav-btn:hover {
             background: #0e1e30;
             border-color: #1e3e5e;
         }
 
-        .side-nav-link.active {
+        .side-nav-btn.active {
             background: #0f273f;
             border-color: #27c7f0;
             color: #ffffff;
@@ -393,19 +359,6 @@
             font-weight: 700;
         }
 
-        .owner-pill {
-            display: inline-block;
-            margin-top: 6px;
-            margin-left: 6px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            color: #34d399;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
         .pane {
             display: none;
         }
@@ -439,9 +392,7 @@
             flex-wrap: wrap;
         }
 
-        .sub-link {
-            text-decoration: none;
-            display: inline-block;
+        .sub-btn {
             padding: 8px 14px;
             border-radius: 6px;
             border: 1px solid #193149;
@@ -452,7 +403,7 @@
             cursor: pointer;
         }
 
-        .sub-link.active {
+        .sub-btn.active {
             background: #0f273f;
             border-color: #27c7f0;
             color: #ffffff;
@@ -510,17 +461,6 @@
             background: rgba(39, 199, 240, 0.12);
             color: #67e0ff;
             border: 1px solid rgba(39, 199, 240, 0.35);
-        }
-
-        .reg-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            background: rgba(52, 211, 153, 0.14);
-            color: #34d399;
-            border: 1px solid rgba(52, 211, 153, 0.4);
         }
 
         .task-list {
@@ -599,7 +539,6 @@
             border-radius: 7px;
             padding: 12px 14px;
             font-size: 13px;
-            margin-bottom: 14px;
         }
 
         .member-duty-row {
@@ -622,7 +561,7 @@
     <!-- BELÉPÉS / REGISZTRÁCIÓ -->
     <div id="authArea" class="auth-container">
         <div class="auth-header-box">
-            <div class="auth-brand-left">
+            <div style="display: flex; align-items: center; gap: 16px;">
                 <div class="badge-circle">
                     <span class="b-main">CID</span>
                     <span class="b-sub">BUREAU</span>
@@ -634,9 +573,7 @@
                     </div>
                 </div>
             </div>
-            <div class="link-chip-bar">
-                <a id="copyPageLinkBtn" href="#cid_link=1" class="direct-link-pill" onclick="copyCurrentSystemLink(event)">Rendszer link másolása</a>
-            </div>
+            <div id="syncStatusPill" class="sync-pill">Adatbázis ellenőrzése...</div>
         </div>
 
         <div class="auth-grid">
@@ -660,10 +597,10 @@
             <div class="box">
                 <div class="box-title" style="color: #34d399;">Regisztráció</div>
                 <label>Discord név</label>
-                <input type="text" id="regDc" placeholder="Bármilyen Discord név (többször is)">
+                <input type="text" id="regDc" placeholder="Discord neved">
 
                 <label>IC név</label>
-                <input type="text" id="regIc" placeholder="IC név">
+                <input type="text" id="regIc" placeholder="IC neved">
 
                 <label>Jelszó</label>
                 <input type="password" id="regPass" placeholder="Legalább 4 karakter">
@@ -705,9 +642,9 @@
                         <span id="arrOverview">⌄</span>
                     </div>
                     <div id="blockOverview" class="menu-block-list">
-                        <a href="#cid_link=1&view=cases" id="btnCases" class="side-nav-link active" onclick="return handleLinkNav(event, 'cases')">Nyomozati akták</a>
-                        <a href="#cid_link=1&view=duty" id="btnDuty" class="side-nav-link" onclick="return handleLinkNav(event, 'duty')">Szolgálati idő (Duty)</a>
-                        <a href="#cid_link=1&view=intel&sub=tasks" id="btnIntel" class="side-nav-link" onclick="return handleLinkNav(event, 'intel')">CID Szabályzat &amp; Rangok</a>
+                        <button type="button" id="btnCases" class="side-nav-btn active" onclick="switchPane('cases')">Nyomozati akták</button>
+                        <button type="button" id="btnDuty" class="side-nav-btn" onclick="switchPane('duty')">Szolgálati idő (Duty)</button>
+                        <button type="button" id="btnIntel" class="side-nav-btn" onclick="switchPane('intel')">CID Szabályzat &amp; Rangok</button>
                     </div>
                 </div>
 
@@ -717,8 +654,8 @@
                         <span id="arrRoster">⌄</span>
                     </div>
                     <div id="blockRoster" class="menu-block-list">
-                        <a href="#cid_link=1&view=ranks" id="btnRanks" class="side-nav-link" onclick="return handleLinkNav(event, 'ranks')">Rangok kiosztása</a>
-                        <a href="#cid_link=1&view=profile" id="btnProfile" class="side-nav-link" onclick="return handleLinkNav(event, 'profile')">Fiókok &amp; Regisztrációk</a>
+                        <button type="button" id="btnRanks" class="side-nav-btn" onclick="switchPane('ranks')" style="display:none;">Rangok kiosztása</button>
+                        <button type="button" id="btnProfile" class="side-nav-btn" onclick="switchPane('profile')">Saját profil</button>
                     </div>
                 </div>
             </aside>
@@ -728,13 +665,11 @@
                     <div>
                         <div id="welcomeName" style="font-size: 19px; font-weight: 800; color: #ffffff;"></div>
                         <div id="welcomeIc" style="font-size: 12.5px; color: #889eb3; margin-top: 2px;"></div>
-                        <span id="welcomeRank" class="rank-badge">Rang: Chief Of CID</span>
-                        <span id="ownerAccountBadge" class="owner-pill">SAJÁT FIÓK</span>
+                        <span id="welcomeRank" class="rank-badge">Rang: Probationary Detective</span>
                     </div>
                     <div class="user-actions">
                         <span id="headerDutyBadge" class="duty-tag duty-off">DUTY: KISZÁLLVA</span>
                         <button type="button" id="headerDutyBtn" class="mini-btn btn-green" onclick="toggleDuty()">Dutyba lépés</button>
-                        <button type="button" class="mini-btn" style="background: #0b1826; border: 1px solid #193149;" onclick="copyCurrentSystemLink(event)">Link másolása</button>
                         <button type="button" class="mini-btn" style="background: #0b1826; border: 1px solid #193149;" onclick="doLogout()">Kijelentkezés</button>
                     </div>
                 </div>
@@ -786,17 +721,18 @@
                         <div id="stopSummaryBox" class="stop-summary"></div>
                     </div>
 
+                    <!-- VEZETŐI DUTY-KEZELÉS -->
                     <div id="leaderDutyBox" class="box" style="margin-bottom: 18px; display: none;">
-                        <div class="box-title" style="color: #fbbf24;">Vezetői duty-kezelés (mások kidutyztatása)</div>
+                        <div class="box-title" style="color: #fbbf24;">Állomány és Duty-kezelés (Vezetői felület)</div>
                         <p style="color: #889eb3; font-size: 12.5px; margin-bottom: 12px;">
-                            Felső és alvezetői jogosultsággal bárkit kidutyztathatsz (a lezárt időszak bekerül a szolgálati naplóba).
+                            Itt látod az összes regisztrált tagot, hogy ki van szolgálatban, és bárkit beléptethetsz vagy kidutyztathatsz.
                         </p>
                         <div id="leaderDutyMembersContainer"></div>
                         <div id="leaderDutyFeedback" style="margin-top: 10px; font-size: 13px; color: #34d399;"></div>
                     </div>
 
                     <div class="box">
-                        <div class="box-title" style="color: #34d399;">Szolgálati napló</div>
+                        <div class="box-title" style="color: #34d399;">Saját szolgálati napló</div>
                         <div id="dutyLogsContainer"></div>
                     </div>
                 </div>
@@ -807,8 +743,8 @@
                         <div class="box-title" style="color: #67e0ff;">Kedves CID alosztály!</div>
 
                         <div class="sub-nav">
-                            <a href="#cid_link=1&view=intel&sub=tasks" id="subBtnTasks" class="sub-link active" onclick="return handleSubLinkNav(event, 'tasks')">A mi feladatunk</a>
-                            <a href="#cid_link=1&view=intel&sub=ranks" id="subBtnRanks" class="sub-link" onclick="return handleSubLinkNav(event, 'ranks')">Rangok és azok feladatai</a>
+                            <button type="button" id="subBtnTasks" class="sub-btn active" onclick="switchSubPane('tasks')">A mi feladatunk</button>
+                            <button type="button" id="subBtnRanks" class="sub-btn" onclick="switchSubPane('ranks')">Rangok és azok feladatai</button>
                         </div>
 
                         <div id="subPaneTasks" class="sub-pane active">
@@ -904,38 +840,20 @@
                         </div>
 
                         <div class="box">
-                            <div class="box-title" style="color: #34d399;">Fiókok rangjai</div>
+                            <div class="box-title" style="color: #34d399;">Állomány és rangok</div>
                             <div id="ranksListContainer"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- FIÓKOK & REGISZTRÁCIÓK -->
+                <!-- SAJÁT PROFIL -->
                 <div id="paneProfile" class="pane">
-                    <div class="grid-two">
-                        <div class="box">
-                            <div class="box-title" style="color: #34d399;">Saját fiók &amp; új tag regisztrálása</div>
-                            <div id="profilesContainer"></div>
-
-                            <div class="box-title" style="color: #67e0ff; margin-top: 8px;">Új tag regisztrálása (azonnal látható lesz)</div>
-                            <label>Discord név</label>
-                            <input type="text" id="adminRegDc" placeholder="Új tag Discord neve">
-
-                            <label>IC név</label>
-                            <input type="text" id="adminRegIc" placeholder="Új tag IC neve">
-
-                            <label>Jelszó</label>
-                            <input type="password" id="adminRegPass" placeholder="Legalább 4 karakter">
-
-                            <button type="button" class="btn btn-green" onclick="doAdminRegister()">Tag regisztrálása</button>
-                            <div id="adminRegFeedback" style="margin-top: 10px; font-size: 13px; color: #34d399;"></div>
-                        </div>
-
-                        <div class="box">
-                            <div class="box-title" style="color: #67e0ff;">Más emberek fiókjai és regisztrációi</div>
-                            <input type="text" id="accountSearchInput" placeholder="Keresés név, Discord vagy rang alapján..." oninput="renderProfiles()">
-                            <div id="allAccountsContainer"></div>
-                        </div>
+                    <div class="box" style="max-width: 540px;">
+                        <div class="box-title" style="color: #f87171;">Saját profil és fiók törlése</div>
+                        <p style="color: #889eb3; font-size: 12.5px; margin-bottom: 12px;">
+                            A fiók törlésekor a fiókhoz tartozó adatok törlődnek a rendszerből.
+                        </p>
+                        <div id="profilesContainer"></div>
                     </div>
                 </div>
             </main>
@@ -943,31 +861,65 @@
     </div>
 
     <script>
-        var USERS_KEY = "cid_users_direct_v1";
-        var PASSWORD_DB_KEY = "cid_password_db_v1";
-        var CASES_KEY = "cid_cases_direct_v1";
-        var HIDDEN_LAST_KEY = "cid_hidden_last_name_v1";
-        var DUTY_LOGS_KEY = "cid_duty_logs_v1";
-        var ACTIVE_DUTY_KEY = "cid_active_duty_v1";
+        // =========================================================================
+        // FIREBASE KONFIGURÁCIÓ (cid-359b9)
+        // Csak az apiKey és az appId sort kell kicserélned a Web app (</>) létrehozása után!
+        // =========================================================================
+        var firebaseConfig = {
+            apiKey: "IDE_MASOLD_AZ_API_KEYT",
+            authDomain: "cid-359b9.firebaseapp.com",
+            databaseURL: "https://cid-359b9-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "cid-359b9",
+            storageBucket: "cid-359b9.firebasestorage.app",
+            messagingSenderId: "547826043800",
+            appId: "IDE_MASOLD_AZ_APP_ID_T"
+        };
+        // =========================================================================
 
-        var OWNER_ID = "owner_dave124";
-        var OWNER_DC = "Dave124";
-        var OWNER_IC = "Dave Darnell";
-        var OWNER_RANK = "Chief Of CID";
-        var OWNER_PASS_PLAIN = "Cuxfide567";
+        var useFirebase = false;
+        var dbRef = null;
+
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "IDE_MASOLD_AZ_API_KEYT" && typeof firebase !== "undefined") {
+                firebase.initializeApp(firebaseConfig);
+                dbRef = firebase.database().ref("cid_system_v1");
+                useFirebase = true;
+            }
+        } catch (err) {
+            console.error("Firebase hiba:", err);
+            useFirebase = false;
+        }
+
+        var USERS_KEY = "cid_users_direct_v2";
+        var PASSWORD_DB_KEY = "cid_password_db_v2";
+        var CASES_KEY = "cid_cases_direct_v2";
+        var HIDDEN_LAST_KEY = "cid_hidden_last_name_v2";
+        var DUTY_LOGS_KEY = "cid_duty_logs_v2";
+        var ACTIVE_DUTIES_KEY = "cid_active_duties_v2";
 
         var memUsers = [];
         var memPasswordDb = {};
         var memCases = [];
         var memDutyLogs = [];
-        var memActiveDuty = null;
-        var memHiddenLast = { dcName: OWNER_DC, icName: OWNER_IC };
+        var memActiveDuties = {};
+        var memHiddenLast = { dcName: "", icName: "" };
         var activeUser = null;
         var dutyTickerInterval = null;
         var lastStopSummaryHtml = "";
-        var currentPaneName = "cases";
-        var currentSubPaneName = "tasks";
-        var lastRegisteredAccountId = null;
+
+        function updateSyncPill() {
+            var pill = document.getElementById("syncStatusPill");
+            if (!pill) return;
+            if (useFirebase) {
+                pill.textContent = "● ÉLŐ KÖZÖS ADATBÁZIS (cid-359b9)";
+                pill.style.color = "#34d399";
+                pill.style.borderColor = "#10b981";
+            } else {
+                pill.textContent = "● HELYI MÓD (Hiányzik az apiKey / appId)";
+                pill.style.color = "#fbbf24";
+                pill.style.borderColor = "#f59e0b";
+            }
+        }
 
         function hashPass(str) {
             var hash = 0;
@@ -976,55 +928,6 @@
                 hash |= 0;
             }
             return "sec_" + Math.abs(hash).toString(16);
-        }
-
-        function isMyOwnAccount(accountObj) {
-            if (!accountObj) return false;
-            if (accountObj.id === OWNER_ID) return true;
-            if (activeUser && accountObj.id === activeUser.id) return true;
-            return false;
-        }
-
-        function getSystemBaseLink() {
-            var base = window.location.href.split("#")[0];
-            return base + "#cid_link=1&view=" + encodeURIComponent(currentPaneName) + (currentPaneName === "intel" ? "&sub=" + encodeURIComponent(currentSubPaneName) : "");
-        }
-
-        function updateHashUrl() {
-            try {
-                var targetHash = "#cid_link=1&view=" + encodeURIComponent(currentPaneName) + (currentPaneName === "intel" ? "&sub=" + encodeURIComponent(currentSubPaneName) : "");
-                if (window.location.hash !== targetHash) {
-                    window.history.replaceState(null, "", targetHash);
-                }
-            } catch (e) {}
-        }
-
-        function copyCurrentSystemLink(ev) {
-            if (ev) ev.preventDefault();
-            var url = getSystemBaseLink();
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(function() {
-                    alert("Link kimásolva:\n" + url);
-                }).catch(function() {
-                    prompt("Másold ki a linket:", url);
-                });
-            } else {
-                prompt("Másold ki a linket:", url);
-            }
-        }
-
-        function parseHashParams() {
-            var h = (window.location.hash || "").replace(/^#/, "");
-            var params = {};
-            if (!h) return params;
-            var parts = h.split("&");
-            for (var i = 0; i < parts.length; i++) {
-                var kv = parts[i].split("=");
-                if (kv.length === 2) {
-                    params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1]);
-                }
-            }
-            return params;
         }
 
         function isLeadershipRank(rankName) {
@@ -1042,9 +945,9 @@
             );
         }
 
-        function canManageOthersDuty() {
+        function canManageOthers() {
             if (!activeUser) return false;
-            if (activeUser.id === OWNER_ID || (activeUser.dcName === OWNER_DC && activeUser.icName === OWNER_IC)) return true;
+            if (activeUser.dcName === "Dave124" && activeUser.icName === "Dave Darnell") return true;
             return isLeadershipRank(activeUser.rank);
         }
 
@@ -1058,63 +961,170 @@
             }
         }
 
-        function loadPasswordDb() {
-            var db = {};
-            try {
-                var raw = localStorage.getItem(PASSWORD_DB_KEY);
-                db = raw ? JSON.parse(raw) : Object.assign({}, memPasswordDb);
-            } catch (e) {
-                db = Object.assign({}, memPasswordDb);
+        function initDataSync() {
+            updateSyncPill();
+            ensureOwnerExists();
+
+            if (useFirebase) {
+                dbRef.child("users").on("value", function(snap) {
+                    var val = snap.val();
+                    memUsers = val ? Object.values(val) : [];
+                    ensureOwnerInArray();
+                    if (activeUser) {
+                        refreshActiveUserFromMemory();
+                        renderRankAssignTab();
+                        renderDutyTab();
+                        renderProfiles();
+                    }
+                });
+
+                dbRef.child("passwords").on("value", function(snap) {
+                    memPasswordDb = snap.val() || {};
+                    if (!memPasswordDb["owner_dave124"]) {
+                        memPasswordDb["owner_dave124"] = {
+                            accountId: "owner_dave124",
+                            passwordHash: hashPass("Cuxfide567"),
+                            updatedAt: Date.now()
+                        };
+                        dbRef.child("passwords/owner_dave124").set(memPasswordDb["owner_dave124"]);
+                    }
+                });
+
+                dbRef.child("cases").on("value", function(snap) {
+                    var val = snap.val();
+                    memCases = val ? Object.values(val).sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }) : [];
+                    if (activeUser) renderCases();
+                });
+
+                dbRef.child("dutyLogs").on("value", function(snap) {
+                    var val = snap.val();
+                    memDutyLogs = val ? Object.values(val).sort(function(a, b) { return (b.endTime || 0) - (a.endTime || 0); }) : [];
+                    if (activeUser) renderDutyTab();
+                });
+
+                dbRef.child("activeDuties").on("value", function(snap) {
+                    memActiveDuties = snap.val() || {};
+                    if (activeUser) {
+                        renderDutyIndicators();
+                        renderDutyTab();
+                    }
+                });
+            } else {
+                loadLocalFallback();
             }
-            if (!db[OWNER_ID]) {
-                db[OWNER_ID] = {
-                    accountId: OWNER_ID,
-                    passwordHash: hashPass(OWNER_PASS_PLAIN),
+        }
+
+        function ensureOwnerInArray() {
+            var hasOwner = memUsers.some(function(u) { return u.id === "owner_dave124"; });
+            if (!hasOwner) {
+                var owner = {
+                    id: "owner_dave124",
+                    dcName: "Dave124",
+                    icName: "Dave Darnell",
+                    rank: "Chief Of CID"
+                };
+                memUsers.unshift(owner);
+                if (useFirebase) {
+                    dbRef.child("users/owner_dave124").set(owner);
+                }
+            }
+        }
+
+        function ensureOwnerExists() {
+            if (!useFirebase) {
+                loadLocalFallback();
+            }
+        }
+
+        function loadLocalFallback() {
+            try {
+                var uRaw = localStorage.getItem(USERS_KEY);
+                memUsers = uRaw ? JSON.parse(uRaw) : [];
+                var pRaw = localStorage.getItem(PASSWORD_DB_KEY);
+                memPasswordDb = pRaw ? JSON.parse(pRaw) : {};
+                var cRaw = localStorage.getItem(CASES_KEY);
+                memCases = cRaw ? JSON.parse(cRaw) : [];
+                var dRaw = localStorage.getItem(DUTY_LOGS_KEY);
+                memDutyLogs = dRaw ? JSON.parse(dRaw) : [];
+                var aRaw = localStorage.getItem(ACTIVE_DUTIES_KEY);
+                memActiveDuties = aRaw ? JSON.parse(aRaw) : {};
+            } catch (e) {}
+
+            ensureOwnerInArray();
+            if (!memPasswordDb["owner_dave124"]) {
+                memPasswordDb["owner_dave124"] = {
+                    accountId: "owner_dave124",
+                    passwordHash: hashPass("Cuxfide567"),
                     updatedAt: Date.now()
                 };
             }
-            memPasswordDb = db;
-            try { localStorage.setItem(PASSWORD_DB_KEY, JSON.stringify(db)); } catch (e) {}
-            return db;
+            saveLocalFallback();
         }
 
-        function savePasswordDb(db) {
-            memPasswordDb = db;
-            try { localStorage.setItem(PASSWORD_DB_KEY, JSON.stringify(db)); } catch (e) {}
+        function saveLocalFallback() {
+            if (useFirebase) return;
+            try {
+                localStorage.setItem(USERS_KEY, JSON.stringify(memUsers));
+                localStorage.setItem(PASSWORD_DB_KEY, JSON.stringify(memPasswordDb));
+                localStorage.setItem(CASES_KEY, JSON.stringify(memCases));
+                localStorage.setItem(DUTY_LOGS_KEY, JSON.stringify(memDutyLogs));
+                localStorage.setItem(ACTIVE_DUTIES_KEY, JSON.stringify(memActiveDuties));
+            } catch (e) {}
         }
 
         function setAccountPasswordInDb(accountId, rawPassword) {
-            var db = loadPasswordDb();
-            db[accountId] = {
+            var entry = {
                 accountId: accountId,
                 passwordHash: hashPass(rawPassword),
                 updatedAt: Date.now()
             };
-            savePasswordDb(db);
+            memPasswordDb[accountId] = entry;
+            if (useFirebase) {
+                dbRef.child("passwords/" + accountId).set(entry);
+            } else {
+                saveLocalFallback();
+            }
         }
 
         function getAccountPasswordHashFromDb(accountId) {
-            var db = loadPasswordDb();
-            return db[accountId] ? db[accountId].passwordHash : null;
+            return memPasswordDb[accountId] ? memPasswordDb[accountId].passwordHash : null;
         }
 
         function dropAccountPasswordFromDb(accountId) {
-            if (accountId === OWNER_ID) return;
-            var db = loadPasswordDb();
-            if (db[accountId]) {
-                delete db[accountId];
+            delete memPasswordDb[accountId];
+            if (useFirebase) {
+                dbRef.child("passwords/" + accountId).remove();
+            } else {
+                saveLocalFallback();
             }
-            savePasswordDb(db);
+        }
+
+        function saveUserRecord(userObj) {
+            var idx = memUsers.findIndex(function(u) { return u.id === userObj.id; });
+            if (idx !== -1) memUsers[idx] = userObj;
+            else memUsers.push(userObj);
+
+            if (useFirebase) {
+                dbRef.child("users/" + userObj.id).set(userObj);
+            } else {
+                saveLocalFallback();
+            }
+        }
+
+        function removeUserRecord(accountId) {
+            memUsers = memUsers.filter(function(u) { return u.id !== accountId; });
+            if (useFirebase) {
+                dbRef.child("users/" + accountId).remove();
+            } else {
+                saveLocalFallback();
+            }
         }
 
         function loadHiddenLast() {
-            var fallback = { dcName: OWNER_DC, icName: OWNER_IC };
             try {
                 var raw = localStorage.getItem(HIDDEN_LAST_KEY);
-                memHiddenLast = raw ? JSON.parse(raw) : fallback;
-            } catch (e) {
-                memHiddenLast = fallback;
-            }
+                if (raw) memHiddenLast = JSON.parse(raw);
+            } catch (e) {}
             return memHiddenLast;
         }
 
@@ -1132,119 +1142,25 @@
 
         function clearHiddenLastNameIfMatches(dc, ic) {
             var last = loadHiddenLast();
-            if (
-                last.dcName && last.icName &&
+            if (last.dcName && last.icName &&
                 last.dcName.toLowerCase() === dc.toLowerCase() &&
-                last.icName.toLowerCase() === ic.toLowerCase()
-            ) {
-                setHiddenLastName(OWNER_DC, OWNER_IC);
-                document.getElementById("loginDc").value = OWNER_DC;
-                document.getElementById("loginIc").value = OWNER_IC;
+                last.icName.toLowerCase() === ic.toLowerCase()) {
+                setHiddenLastName("", "");
+                document.getElementById("loginDc").value = "";
+                document.getElementById("loginIc").value = "";
             }
         }
 
         function applyHiddenLastNameToLogin() {
             var last = loadHiddenLast();
-            if (last.dcName) {
-                document.getElementById("loginDc").value = last.dcName;
-            }
-            if (last.icName) {
-                document.getElementById("loginIc").value = last.icName;
-            }
+            if (last.dcName) document.getElementById("loginDc").value = last.dcName;
+            if (last.icName) document.getElementById("loginIc").value = last.icName;
         }
 
-        function saveUsersList(list) {
-            memUsers = list;
-            try { localStorage.setItem(USERS_KEY, JSON.stringify(list)); } catch (e) {}
-        }
-
-        function ensureOwnerAccount(list) {
-            var ownerObj = {
-                id: OWNER_ID,
-                dcName: OWNER_DC,
-                icName: OWNER_IC,
-                rank: OWNER_RANK,
-                registeredAt: Date.now(),
-                registeredBy: "Rendszer (Saját fiók)"
-            };
-            var foundIdx = -1;
-            for (var i = 0; i < list.length; i++) {
-                if (list[i].id === OWNER_ID || (list[i].dcName === OWNER_DC && list[i].icName === OWNER_IC)) {
-                    foundIdx = i;
-                    break;
-                }
-            }
-            if (foundIdx === -1) {
-                list.unshift(ownerObj);
-            } else {
-                list[foundIdx].id = OWNER_ID;
-                list[foundIdx].dcName = OWNER_DC;
-                list[foundIdx].icName = OWNER_IC;
-                if (!list[foundIdx].rank) list[foundIdx].rank = OWNER_RANK;
-                if (!list[foundIdx].registeredAt) list[foundIdx].registeredAt = Date.now();
-                if (!list[foundIdx].registeredBy) list[foundIdx].registeredBy = "Rendszer (Saját fiók)";
-            }
-            setAccountPasswordInDb(OWNER_ID, OWNER_PASS_PLAIN);
-            return list;
-        }
-
-        function loadUsers() {
-            var list = [];
-            try {
-                var raw = localStorage.getItem(USERS_KEY);
-                list = raw ? JSON.parse(raw) : memUsers.slice();
-            } catch (e) {
-                list = memUsers.slice();
-            }
-            for (var i = 0; i < list.length; i++) {
-                if (!list[i].id) {
-                    list[i].id = "prof_" + i + "_" + Math.floor(Math.random() * 100000);
-                }
-                if (!list[i].rank) {
-                    list[i].rank = (list[i].dcName === OWNER_DC && list[i].icName === OWNER_IC) ? OWNER_RANK : "Probationary Detective";
-                }
-                if (!list[i].registeredAt) {
-                    list[i].registeredAt = Date.now() - ((list.length - i) * 60000);
-                }
-                if (!list[i].registeredBy) {
-                    list[i].registeredBy = (list[i].id === OWNER_ID) ? "Rendszer (Saját fiók)" : "Önregisztráció";
-                }
-                if (list[i].passHash && !getAccountPasswordHashFromDb(list[i].id)) {
-                    var db = loadPasswordDb();
-                    db[list[i].id] = {
-                        accountId: list[i].id,
-                        passwordHash: list[i].passHash,
-                        updatedAt: Date.now()
-                    };
-                    savePasswordDb(db);
-                }
-                delete list[i].passHash;
-            }
-            list = ensureOwnerAccount(list);
-            saveUsersList(list);
-            return list;
-        }
-
-        function getMyFixedAccount() {
-            var users = loadUsers();
-            for (var i = 0; i < users.length; i++) {
-                if (users[i].id === OWNER_ID) return users[i];
-            }
-            return users[0];
-        }
-
-        function refreshActiveUserFromStorage() {
-            var users = loadUsers();
-            if (!activeUser) {
-                activeUser = getMyFixedAccount();
-            } else {
-                for (var i = 0; i < users.length; i++) {
-                    if (users[i].id === activeUser.id) {
-                        activeUser = users[i];
-                        break;
-                    }
-                }
-            }
+        function refreshActiveUserFromMemory() {
+            if (!activeUser) return;
+            var found = memUsers.find(function(u) { return u.id === activeUser.id; });
+            if (found) activeUser = found;
             updateWelcomeBanner();
         }
 
@@ -1253,28 +1169,15 @@
             document.getElementById("welcomeName").textContent = activeUser.icName;
             document.getElementById("welcomeIc").textContent = "IC név: " + activeUser.icName + "  |  Discord: " + activeUser.dcName;
             document.getElementById("welcomeRank").textContent = "Rang: " + (activeUser.rank || "Probationary Detective");
-            var ownBadge = document.getElementById("ownerAccountBadge");
-            if (ownBadge) {
-                ownBadge.style.display = isMyOwnAccount(activeUser) ? "inline-block" : "none";
+
+            var btnRanks = document.getElementById("btnRanks");
+            if (btnRanks) {
+                btnRanks.style.display = canManageOthers() ? "block" : "none";
             }
         }
 
-        function handleLinkNav(ev, name) {
-            if (ev) ev.preventDefault();
-            switchPane(name);
-            return false;
-        }
-
-        function handleSubLinkNav(ev, sub) {
-            if (ev) ev.preventDefault();
-            switchSubPane(sub);
-            return false;
-        }
-
         function switchPane(name) {
-            var valid = ["cases", "duty", "intel", "ranks", "profile"];
-            if (valid.indexOf(name) === -1) name = "cases";
-            currentPaneName = name;
+            if (name === "ranks" && !canManageOthers()) name = "cases";
 
             var panes = ["Cases", "Duty", "Intel", "Ranks", "Profile"];
             for (var i = 0; i < panes.length; i++) {
@@ -1290,7 +1193,6 @@
             } else if (name === "intel") {
                 document.getElementById("paneIntel").classList.add("active");
                 document.getElementById("btnIntel").classList.add("active");
-                switchSubPane(currentSubPaneName);
             } else if (name === "ranks") {
                 document.getElementById("paneRanks").classList.add("active");
                 document.getElementById("btnRanks").classList.add("active");
@@ -1304,63 +1206,48 @@
                 document.getElementById("btnCases").classList.add("active");
                 renderCases();
             }
-            updateHashUrl();
         }
 
         function switchSubPane(sub) {
-            currentSubPaneName = sub === "ranks" ? "ranks" : "tasks";
             document.getElementById("subPaneTasks").classList.remove("active");
             document.getElementById("subPaneRanks").classList.remove("active");
             document.getElementById("subBtnTasks").classList.remove("active");
             document.getElementById("subBtnRanks").classList.remove("active");
 
-            if (currentSubPaneName === "ranks") {
+            if (sub === "ranks") {
                 document.getElementById("subPaneRanks").classList.add("active");
                 document.getElementById("subBtnRanks").classList.add("active");
             } else {
                 document.getElementById("subPaneTasks").classList.add("active");
                 document.getElementById("subBtnTasks").classList.add("active");
             }
-            updateHashUrl();
         }
 
         function syncCustomRankInput() {
             var sel = document.getElementById("rankPresetSelect").value;
             var inp = document.getElementById("rankCustomInput");
-            if (sel === "__custom__") {
-                inp.focus();
-            }
+            if (sel === "__custom__") inp.focus();
         }
 
         function renderRankAssignTab() {
-            var users = loadUsers();
+            if (!canManageOthers()) return;
             var selectEl = document.getElementById("rankTargetSelect");
             var prevVal = selectEl.value;
             var opts = "";
-            for (var i = 0; i < users.length; i++) {
-                var u = users[i];
-                var tag = u.id === OWNER_ID ? " [SAJÁT FIÓK]" : "";
-                opts += '<option value="' + u.id + '">' + u.icName + ' (DC: ' + u.dcName + ')' + tag + ' – jelenlegi: ' + (u.rank || "Probationary Detective") + '</option>';
+            for (var i = 0; i < memUsers.length; i++) {
+                var u = memUsers[i];
+                opts += '<option value="' + u.id + '">' + u.icName + ' (DC: ' + u.dcName + ') – jelenlegi: ' + (u.rank || "Probationary Detective") + '</option>';
             }
             selectEl.innerHTML = opts;
-            if (prevVal) {
-                selectEl.value = prevVal;
-            }
-            if (!selectEl.value && activeUser) {
-                selectEl.value = activeUser.id;
-            }
+            if (prevVal) selectEl.value = prevVal;
+            if (!selectEl.value && activeUser) selectEl.value = activeUser.id;
 
             var listEl = document.getElementById("ranksListContainer");
             var html = "";
-            for (var j = 0; j < users.length; j++) {
-                var usr = users[j];
-                var isOwn = usr.id === OWNER_ID;
-                var regDateStr = usr.registeredAt ? new Date(usr.registeredAt).toLocaleString("hu-HU") : "-";
-                html += '<div class="row-card" style="' + (isOwn ? 'border-left-color:#10b981;' : '') + '">' +
-                    '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                        '<div style="font-weight:bold; color:#ffffff;">' + usr.icName + ' <span style="color:#889eb3; font-weight:normal; font-size:12px;">(DC: ' + usr.dcName + ')</span></div>' +
-                        (isOwn ? '<span class="reg-badge">SAJÁT FIÓK</span>' : '<span class="log-period-pill">Regisztrálva: ' + regDateStr + '</span>') +
-                    '</div>' +
+            for (var j = 0; j < memUsers.length; j++) {
+                var usr = memUsers[j];
+                html += '<div class="row-card">' +
+                    '<div style="font-weight:bold; color:#ffffff;">' + usr.icName + ' <span style="color:#889eb3; font-weight:normal; font-size:12px;">(DC: ' + usr.dcName + ')</span></div>' +
                     '<div style="font-size:12px; color:#67e0ff; margin-top:4px;">Rang: <strong>' + (usr.rank || "Probationary Detective") + '</strong></div>' +
                 '</div>';
             }
@@ -1368,6 +1255,7 @@
         }
 
         function assignRank() {
+            if (!canManageOthers()) return;
             var targetId = document.getElementById("rankTargetSelect").value;
             var preset = document.getElementById("rankPresetSelect").value;
             var custom = document.getElementById("rankCustomInput").value.trim();
@@ -1380,55 +1268,18 @@
                 return;
             }
 
-            var users = loadUsers();
-            var updatedName = "";
-            for (var i = 0; i < users.length; i++) {
-                if (users[i].id === targetId) {
-                    users[i].rank = chosenRank;
-                    updatedName = users[i].icName;
-                }
-            }
-            saveUsersList(users);
-            refreshActiveUserFromStorage();
+            var targetUser = memUsers.find(function(u) { return u.id === targetId; });
+            if (!targetUser) return;
+
+            targetUser.rank = chosenRank;
+            saveUserRecord(targetUser);
+            refreshActiveUserFromMemory();
             renderRankAssignTab();
             renderDutyTab();
-            renderProfiles();
             document.getElementById("rankTargetSelect").value = targetId;
 
             document.getElementById("rankFeedback").style.color = "#34d399";
-            document.getElementById("rankFeedback").textContent = "Kiosztva: " + updatedName + " -> " + chosenRank;
-        }
-
-        function loadDutyLogs() {
-            try {
-                var raw = localStorage.getItem(DUTY_LOGS_KEY);
-                memDutyLogs = raw ? JSON.parse(raw) : memDutyLogs.slice();
-            } catch (e) {}
-            return memDutyLogs;
-        }
-
-        function saveDutyLogs(logs) {
-            memDutyLogs = logs;
-            try { localStorage.setItem(DUTY_LOGS_KEY, JSON.stringify(logs)); } catch (e) {}
-        }
-
-        function loadActiveDuty() {
-            try {
-                var raw = localStorage.getItem(ACTIVE_DUTY_KEY);
-                memActiveDuty = raw ? JSON.parse(raw) : memActiveDuty;
-            } catch (e) {}
-            return memActiveDuty;
-        }
-
-        function saveActiveDuty(dutyObj) {
-            memActiveDuty = dutyObj;
-            try {
-                if (dutyObj) {
-                    localStorage.setItem(ACTIVE_DUTY_KEY, JSON.stringify(dutyObj));
-                } else {
-                    localStorage.removeItem(ACTIVE_DUTY_KEY);
-                }
-            } catch (e) {}
+            document.getElementById("rankFeedback").textContent = "Kiosztva: " + targetUser.icName + " -> " + chosenRank;
         }
 
         function formatDurationHms(ms) {
@@ -1452,7 +1303,7 @@
         function computePeriodTotals(accountId, nowTs) {
             var sevenDaysAgo = nowTs - (7 * 24 * 60 * 60 * 1000);
             var thirtyDaysAgo = nowTs - (30 * 24 * 60 * 60 * 1000);
-            var logs = loadDutyLogs().filter(function(l) { return l.accountId === accountId; });
+            var logs = memDutyLogs.filter(function(l) { return l.accountId === accountId; });
 
             var sum7 = 0;
             var sum30 = 0;
@@ -1460,22 +1311,37 @@
             for (var i = 0; i < logs.length; i++) {
                 var item = logs[i];
                 var refTime = item.endTime || item.startTime;
-                if (refTime >= sevenDaysAgo) {
-                    sum7 += item.durationMs || 0;
-                }
-                if (refTime >= thirtyDaysAgo) {
-                    sum30 += item.durationMs || 0;
-                }
+                if (refTime >= sevenDaysAgo) sum7 += item.durationMs || 0;
+                if (refTime >= thirtyDaysAgo) sum30 += item.durationMs || 0;
             }
-
             return { sum7: sum7, sum30: sum30 };
+        }
+
+        function setAccountActiveDuty(accountId, dutyObj) {
+            if (dutyObj) {
+                memActiveDuties[accountId] = dutyObj;
+                if (useFirebase) dbRef.child("activeDuties/" + accountId).set(dutyObj);
+            } else {
+                delete memActiveDuties[accountId];
+                if (useFirebase) dbRef.child("activeDuties/" + accountId).remove();
+            }
+            if (!useFirebase) saveLocalFallback();
+        }
+
+        function addDutyLogEntry(logObj) {
+            memDutyLogs.unshift(logObj);
+            if (useFirebase) {
+                dbRef.child("dutyLogs/" + logObj.id).set(logObj);
+            } else {
+                saveLocalFallback();
+            }
         }
 
         function toggleDuty() {
             if (!activeUser) return;
-            var currentDuty = loadActiveDuty();
+            var myDuty = memActiveDuties[activeUser.id];
 
-            if (!currentDuty) {
+            if (!myDuty) {
                 lastStopSummaryHtml = "";
                 var started = {
                     accountId: activeUser.id,
@@ -1483,37 +1349,26 @@
                     dcName: activeUser.dcName,
                     startTime: Date.now()
                 };
-                saveActiveDuty(started);
+                setAccountActiveDuty(activeUser.id, started);
                 ensureDutyTicker();
                 renderDutyIndicators();
                 renderDutyTab();
                 return;
             }
 
-            if (currentDuty.accountId !== activeUser.id) {
-                if (canManageOthersDuty()) {
-                    kickMemberFromDuty(currentDuty.accountId);
-                } else {
-                    alert("Jelenleg más fiók van dutyban (" + currentDuty.icName + "). Csak felső vagy alvezető tudja kidutyztatni.");
-                }
-                return;
-            }
-
             var endTime = Date.now();
-            var durationMs = Math.max(0, endTime - currentDuty.startTime);
-            var logs = loadDutyLogs();
-            logs.unshift({
-                id: "duty_" + Date.now(),
-                accountId: currentDuty.accountId,
-                icName: currentDuty.icName,
-                dcName: currentDuty.dcName,
-                startTime: currentDuty.startTime,
+            var durationMs = Math.max(0, endTime - myDuty.startTime);
+            addDutyLogEntry({
+                id: "duty_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+                accountId: myDuty.accountId,
+                icName: myDuty.icName,
+                dcName: myDuty.dcName,
+                startTime: myDuty.startTime,
                 endTime: endTime,
                 durationMs: durationMs,
                 closedBy: null
             });
-            saveDutyLogs(logs);
-            saveActiveDuty(null);
+            setAccountActiveDuty(activeUser.id, null);
 
             var totals = computePeriodTotals(activeUser.id, endTime);
             lastStopSummaryHtml =
@@ -1526,30 +1381,28 @@
         }
 
         function kickMemberFromDuty(targetAccountId) {
-            if (!activeUser || !canManageOthersDuty()) return;
-            var currentDuty = loadActiveDuty();
-            if (!currentDuty || currentDuty.accountId !== targetAccountId) return;
+            if (!activeUser || !canManageOthers()) return;
+            var targetDuty = memActiveDuties[targetAccountId];
+            if (!targetDuty) return;
 
             var endTime = Date.now();
-            var durationMs = Math.max(0, endTime - currentDuty.startTime);
-            var logs = loadDutyLogs();
-            logs.unshift({
-                id: "duty_" + Date.now(),
-                accountId: currentDuty.accountId,
-                icName: currentDuty.icName,
-                dcName: currentDuty.dcName,
-                startTime: currentDuty.startTime,
+            var durationMs = Math.max(0, endTime - targetDuty.startTime);
+            addDutyLogEntry({
+                id: "duty_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+                accountId: targetDuty.accountId,
+                icName: targetDuty.icName,
+                dcName: targetDuty.dcName,
+                startTime: targetDuty.startTime,
                 endTime: endTime,
                 durationMs: durationMs,
                 closedBy: activeUser.icName + " (" + (activeUser.rank || "Vezető") + ")"
             });
-            saveDutyLogs(logs);
-            saveActiveDuty(null);
+            setAccountActiveDuty(targetAccountId, null);
 
             var fb = document.getElementById("leaderDutyFeedback");
             if (fb) {
                 fb.style.color = "#34d399";
-                fb.textContent = "Kidutyztatva: " + currentDuty.icName + " (" + formatDurationHuman(durationMs) + ").";
+                fb.textContent = "Kidutyztatva: " + targetDuty.icName + " (" + formatDurationHuman(durationMs) + ").";
             }
 
             renderDutyIndicators();
@@ -1557,25 +1410,13 @@
         }
 
         function putMemberOnDutyByLeader(targetAccountId) {
-            if (!activeUser || !canManageOthersDuty()) return;
-            var currentDuty = loadActiveDuty();
-            if (currentDuty) {
-                if (currentDuty.accountId === targetAccountId) return;
-                alert("Előbb dutyztasd ki a jelenleg dutyban lévő személyt (" + currentDuty.icName + ").");
-                return;
-            }
+            if (!activeUser || !canManageOthers()) return;
+            if (memActiveDuties[targetAccountId]) return;
 
-            var users = loadUsers();
-            var target = null;
-            for (var i = 0; i < users.length; i++) {
-                if (users[i].id === targetAccountId) {
-                    target = users[i];
-                    break;
-                }
-            }
+            var target = memUsers.find(function(u) { return u.id === targetAccountId; });
             if (!target) return;
 
-            saveActiveDuty({
+            setAccountActiveDuty(target.id, {
                 accountId: target.id,
                 icName: target.icName,
                 dcName: target.dcName,
@@ -1598,28 +1439,26 @@
             var cont = document.getElementById("leaderDutyMembersContainer");
             if (!box || !cont || !activeUser) return;
 
-            if (!canManageOthersDuty()) {
+            if (!canManageOthers()) {
                 box.style.display = "none";
                 cont.innerHTML = "";
                 return;
             }
 
             box.style.display = "block";
-            var users = loadUsers();
-            var activeDuty = loadActiveDuty();
             var now = Date.now();
             var html = "";
 
-            for (var i = 0; i < users.length; i++) {
-                var u = users[i];
+            for (var i = 0; i < memUsers.length; i++) {
+                var u = memUsers[i];
                 if (u.id === activeUser.id) continue;
 
-                var isOnDuty = !!(activeDuty && activeDuty.accountId === u.id);
-                var statusBadge = isOnDuty
-                    ? '<span class="duty-tag duty-on">DUTYBAN (' + formatDurationHms(now - activeDuty.startTime) + ')</span>'
+                var memberDuty = memActiveDuties[u.id];
+                var statusBadge = memberDuty
+                    ? '<span class="duty-tag duty-on">DUTYBAN (' + formatDurationHms(now - memberDuty.startTime) + ')</span>'
                     : '<span class="duty-tag duty-off">KISZÁLLVA</span>';
 
-                var actionBtn = isOnDuty
+                var actionBtn = memberDuty
                     ? '<button type="button" class="mini-btn btn-red" onclick="kickMemberFromDuty(\'' + u.id + '\')">Kidutyztatás</button>'
                     : '<button type="button" class="mini-btn btn-green" onclick="putMemberOnDutyByLeader(\'' + u.id + '\')">Dutyba léptetés</button>';
 
@@ -1643,10 +1482,9 @@
             var hBtn = document.getElementById("headerDutyBtn");
             var mBtn = document.getElementById("dutyMainBtn");
             var statusTxt = document.getElementById("dutyStatusText");
-            var activeDuty = loadActiveDuty();
-            var isMyDuty = !!(activeUser && activeDuty && activeDuty.accountId === activeUser.id);
+            var myDuty = activeUser ? memActiveDuties[activeUser.id] : null;
 
-            if (isMyDuty) {
+            if (myDuty) {
                 badge.textContent = "DUTY: SZOLGÁLATBAN";
                 badge.className = "duty-tag duty-on";
                 hBtn.textContent = "Dutyból kilépés";
@@ -1656,7 +1494,7 @@
                     mBtn.className = "btn btn-red";
                 }
                 if (statusTxt) {
-                    statusTxt.textContent = "Aznapi duty fut (" + new Date(activeDuty.startTime).toLocaleTimeString("hu-HU") + " óta).";
+                    statusTxt.textContent = "Szolgálatban vagy (" + new Date(myDuty.startTime).toLocaleTimeString("hu-HU") + " óta).";
                 }
             } else {
                 badge.textContent = "DUTY: KISZÁLLVA";
@@ -1668,11 +1506,10 @@
                     mBtn.className = "btn btn-green";
                 }
                 if (statusTxt) {
-                    if (activeDuty && canManageOthersDuty()) {
-                        statusTxt.textContent = "Jelenleg " + activeDuty.icName + " van dutyban — vezetőként alább kidutyztathatod.";
-                    } else {
-                        statusTxt.textContent = "Jelenleg nem vagy dutyban.";
-                    }
+                    var activeCount = Object.keys(memActiveDuties).length;
+                    statusTxt.textContent = activeCount > 0
+                        ? "Jelenleg nem vagy dutyban (aktív nyomozók szolgálatban: " + activeCount + " fő)."
+                        : "Jelenleg nem vagy dutyban.";
                 }
             }
         }
@@ -1683,14 +1520,13 @@
             renderLeaderDutyPanel();
 
             var now = Date.now();
-            var activeDuty = loadActiveDuty();
-            var isMyDuty = !!(activeDuty && activeDuty.accountId === activeUser.id);
-            var liveMs = isMyDuty ? Math.max(0, now - activeDuty.startTime) : 0;
+            var myDuty = memActiveDuties[activeUser.id];
+            var liveMs = myDuty ? Math.max(0, now - myDuty.startTime) : 0;
 
             document.getElementById("dutyLiveTimer").textContent = formatDurationHms(liveMs);
 
             var summaryBox = document.getElementById("stopSummaryBox");
-            if (!isMyDuty && lastStopSummaryHtml) {
+            if (!myDuty && lastStopSummaryHtml) {
                 summaryBox.innerHTML = lastStopSummaryHtml;
                 summaryBox.style.display = "block";
             } else {
@@ -1698,7 +1534,7 @@
                 summaryBox.innerHTML = "";
             }
 
-            var logs = loadDutyLogs().filter(function(l) { return l.accountId === activeUser.id; });
+            var logs = memDutyLogs.filter(function(l) { return l.accountId === activeUser.id; });
             var logsContainer = document.getElementById("dutyLogsContainer");
             if (logs.length === 0) {
                 logsContainer.innerHTML = '<p style="color:#889eb3; font-size:13px;">Még nincs lezárt szolgálati időszakod.</p>';
@@ -1742,57 +1578,15 @@
             if (dutyTickerInterval) return;
             dutyTickerInterval = setInterval(function() {
                 if (activeUser && document.getElementById("paneDuty").classList.contains("active")) {
-                    var activeDuty = loadActiveDuty();
-                    var isMyDuty = !!(activeDuty && activeDuty.accountId === activeUser.id);
-                    var liveMs = isMyDuty ? Math.max(0, Date.now() - activeDuty.startTime) : 0;
+                    var myDuty = memActiveDuties[activeUser.id];
+                    var liveMs = myDuty ? Math.max(0, Date.now() - myDuty.startTime) : 0;
                     document.getElementById("dutyLiveTimer").textContent = formatDurationHms(liveMs);
+                    if (canManageOthers()) renderLeaderDutyPanel();
                 } else if (activeUser) {
                     renderDutyIndicators();
                 }
             }, 1000);
         }
-
-        function loadCases() {
-            try {
-                var raw = localStorage.getItem(CASES_KEY);
-                memCases = raw ? JSON.parse(raw) : memCases.slice();
-            } catch (e) {}
-            return memCases;
-        }
-
-        function saveCases(list) {
-            memCases = list;
-            try { localStorage.setItem(CASES_KEY, JSON.stringify(list)); } catch (e) {}
-            renderCases();
-        }
-
-        loadUsers();
-        loadPasswordDb();
-        loadDutyLogs();
-        loadActiveDuty();
-        applyHiddenLastNameToLogin();
-        ensureDutyTicker();
-
-        var initParams = parseHashParams();
-        if (initParams.view) {
-            currentPaneName = initParams.view;
-        }
-        if (initParams.sub) {
-            currentSubPaneName = initParams.sub;
-        }
-        if (initParams.cid_link === "1") {
-            document.getElementById("loginPass").focus();
-        }
-
-        window.addEventListener("hashchange", function() {
-            var p = parseHashParams();
-            if (p.sub) {
-                currentSubPaneName = p.sub;
-            }
-            if (p.view && activeUser) {
-                switchPane(p.view);
-            }
-        });
 
         function showStatus(msg, success) {
             var banner = document.getElementById("statusBanner");
@@ -1800,23 +1594,6 @@
             banner.style.background = success ? "rgba(16, 185, 129, 0.2)" : "rgba(239, 68, 68, 0.2)";
             banner.style.color = success ? "#34d399" : "#f87171";
             banner.textContent = msg;
-        }
-
-        function registerNewMember(dc, ic, pass, registeredByLabel) {
-            var newAccountId = "prof_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-            var users = loadUsers();
-            users.push({
-                id: newAccountId,
-                dcName: dc,
-                icName: ic,
-                rank: "Probationary Detective",
-                registeredAt: Date.now(),
-                registeredBy: registeredByLabel || "Regisztráció"
-            });
-            saveUsersList(users);
-            setAccountPasswordInDb(newAccountId, pass);
-            lastRegisteredAccountId = newAccountId;
-            return newAccountId;
         }
 
         function doRegister() {
@@ -1838,48 +1615,26 @@
                 return;
             }
 
-            registerNewMember(dc, ic, p1, "Regisztrációs űrlap");
+            var newAccountId = "prof_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+            var newUser = {
+                id: newAccountId,
+                dcName: dc,
+                icName: ic,
+                rank: "Probationary Detective"
+            };
+
+            saveUserRecord(newUser);
+            setAccountPasswordInDb(newAccountId, p1);
+
+            setHiddenLastName(dc, ic);
+            document.getElementById("loginDc").value = dc;
+            document.getElementById("loginIc").value = ic;
 
             document.getElementById("regDc").value = "";
             document.getElementById("regIc").value = "";
             document.getElementById("regPass").value = "";
             document.getElementById("regPass2").value = "";
-            showStatus("Sikeres regisztráció! A fiók látható a Fiókok & Regisztrációk nézetben.", true);
-            if (activeUser) {
-                renderProfiles();
-                renderRankAssignTab();
-                renderDutyTab();
-            }
-        }
-
-        function doAdminRegister() {
-            if (!activeUser) return;
-            var dc = document.getElementById("adminRegDc").value.trim();
-            var ic = document.getElementById("adminRegIc").value.trim();
-            var p1 = document.getElementById("adminRegPass").value;
-            var fb = document.getElementById("adminRegFeedback");
-
-            if (!dc || !ic || !p1) {
-                fb.style.color = "#f87171";
-                fb.textContent = "Add meg a Discord nevet, az IC nevet és a jelszót!";
-                return;
-            }
-            if (p1.length < 4) {
-                fb.style.color = "#f87171";
-                fb.textContent = "A jelszó legyen legalább 4 karakter!";
-                return;
-            }
-
-            registerNewMember(dc, ic, p1, activeUser.icName + " (" + (activeUser.rank || "Tag") + ")");
-            document.getElementById("adminRegDc").value = "";
-            document.getElementById("adminRegIc").value = "";
-            document.getElementById("adminRegPass").value = "";
-
-            fb.style.color = "#34d399";
-            fb.textContent = "Regisztrálva: " + ic + " (DC: " + dc + ").";
-            renderProfiles();
-            renderRankAssignTab();
-            renderDutyTab();
+            showStatus("Sikeres regisztráció! Most már bal oldalon be tudsz lépni.", true);
         }
 
         function doLogin() {
@@ -1901,16 +1656,15 @@
                 return;
             }
 
-            var users = loadUsers();
             var found = null;
-            for (var i = 0; i < users.length; i++) {
+            for (var i = 0; i < memUsers.length; i++) {
                 if (
-                    users[i].dcName.toLowerCase() === dc.toLowerCase() &&
-                    users[i].icName.toLowerCase() === ic.toLowerCase()
+                    memUsers[i].dcName.toLowerCase() === dc.toLowerCase() &&
+                    memUsers[i].icName.toLowerCase() === ic.toLowerCase()
                 ) {
-                    var storedHash = getAccountPasswordHashFromDb(users[i].id);
+                    var storedHash = getAccountPasswordHashFromDb(memUsers[i].id);
                     if (storedHash && storedHash === hashPass(p1)) {
-                        found = users[i];
+                        found = memUsers[i];
                         break;
                     }
                 }
@@ -1931,7 +1685,7 @@
             document.getElementById("dashboard").style.display = "block";
             updateWelcomeBanner();
             renderDutyIndicators();
-            switchPane(currentPaneName);
+            switchPane("cases");
         }
 
         function doLogout() {
@@ -1943,117 +1697,42 @@
         }
 
         function deleteProfile(profileId) {
-            if (!activeUser) return;
-            if (profileId === OWNER_ID) {
-                alert("A saját rögzített fő fiókod (Dave Darnell / Dave124) védett, nem törölhető.");
-                return;
-            }
-            if (activeUser.id === profileId) {
-                alert("A jelenleg bejelentkezett fiók helyett válts a saját fiókodra.");
+            if (!activeUser || activeUser.id !== profileId) return;
+
+            if (!confirm("Teljesen törlöd a saját fiókodat (" + activeUser.icName + " / " + activeUser.dcName + ")?")) {
                 return;
             }
 
-            var users = loadUsers();
-            var target = null;
-            for (var i = 0; i < users.length; i++) {
-                if (users[i].id === profileId) {
-                    target = users[i];
-                    break;
-                }
-            }
-            if (!target) return;
+            var targetDc = activeUser.dcName;
+            var targetIc = activeUser.icName;
 
-            if (!confirm("Törlöd " + target.icName + " (" + target.dcName + ") fiókját és a jelszavát?")) {
-                return;
+            if (memActiveDuties[profileId]) {
+                setAccountActiveDuty(profileId, null);
             }
 
-            var currentDuty = loadActiveDuty();
-            if (currentDuty && currentDuty.accountId === profileId) {
-                saveActiveDuty(null);
-            }
-
-            var remaining = users.filter(function(u) { return u.id !== profileId; });
-            saveUsersList(remaining);
+            removeUserRecord(profileId);
             dropAccountPasswordFromDb(profileId);
-            clearHiddenLastNameIfMatches(target.dcName, target.icName);
-            if (lastRegisteredAccountId === profileId) {
-                lastRegisteredAccountId = null;
-            }
+            clearHiddenLastNameIfMatches(targetDc, targetIc);
 
-            renderProfiles();
-            renderRankAssignTab();
-            renderDutyTab();
+            doLogout();
+            showStatus("A fiókod teljesen törölve lett.", true);
         }
 
         function renderProfiles() {
-            var myBox = document.getElementById("profilesContainer");
-            var allBox = document.getElementById("allAccountsContainer");
-            if (!myBox || !allBox) return;
+            var container = document.getElementById("profilesContainer");
+            if (!activeUser) {
+                container.innerHTML = "";
+                return;
+            }
 
-            var myAcc = getMyFixedAccount();
-            var myRegDate = myAcc.registeredAt ? new Date(myAcc.registeredAt).toLocaleString("hu-HU") : "-";
-
-            myBox.innerHTML =
-                '<div class="profile-box" style="border-left: 4px solid #10b981;">' +
+            container.innerHTML =
+                '<div class="profile-box">' +
                     '<div>' +
-                        '<div style="font-weight:bold; color:#ffffff;">' + myAcc.icName + ' <span class="reg-badge">SAJÁT FIÓK</span></div>' +
-                        '<div style="color:#889eb3; font-size:12px; margin-top:3px;">DC: ' + myAcc.dcName + '  •  Rang: ' + (myAcc.rank || OWNER_RANK) + '</div>' +
-                        '<div style="color:#67e0ff; font-size:11.5px; margin-top:2px;">Létrehozva: ' + myRegDate + '</div>' +
+                        '<div style="font-weight:bold; color:#ffffff;">' + activeUser.icName + '</div>' +
+                        '<div style="color:#889eb3; font-size:12px;">DC: ' + activeUser.dcName + '  •  Rang: ' + (activeUser.rank || "Probationary Detective") + '</div>' +
                     '</div>' +
+                    '<button type="button" class="mini-btn btn-red" onclick="deleteProfile(\'' + activeUser.id + '\')">Fiók törlése</button>' +
                 '</div>';
-
-            var searchInput = document.getElementById("accountSearchInput");
-            var q = searchInput ? searchInput.value.toLowerCase().trim() : "";
-            var users = loadUsers();
-            var activeDuty = loadActiveDuty();
-            var html = "";
-            var shownCount = 0;
-
-            for (var i = 0; i < users.length; i++) {
-                var u = users[i];
-                var isOwn = u.id === OWNER_ID;
-                var matches = !q ||
-                    u.icName.toLowerCase().indexOf(q) !== -1 ||
-                    u.dcName.toLowerCase().indexOf(q) !== -1 ||
-                    (u.rank || "").toLowerCase().indexOf(q) !== -1;
-
-                if (!matches) continue;
-                shownCount++;
-
-                var isOnDuty = !!(activeDuty && activeDuty.accountId === u.id);
-                var dutyPill = isOnDuty
-                    ? '<span class="duty-tag duty-on">DUTYBAN</span>'
-                    : '<span class="duty-tag duty-off">KISZÁLLVA</span>';
-
-                var isFresh = (!isOwn && lastRegisteredAccountId && u.id === lastRegisteredAccountId);
-                var regStr = u.registeredAt ? new Date(u.registeredAt).toLocaleString("hu-HU") : "-";
-
-                html += '<div class="row-card" style="' + (isOwn ? 'border-left-color:#10b981;' : (isFresh ? 'border-left-color:#fbbf24;' : '')) + '">' +
-                    '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                        '<div>' +
-                            '<strong style="color:#ffffff; font-size:14px;">' + u.icName + '</strong> ' +
-                            '<span style="color:#889eb3; font-size:12px;">(DC: ' + u.dcName + ')</span> ' +
-                            (isOwn ? '<span class="reg-badge">SAJÁT FIÓK</span>' : '<span class="log-period-pill">REGISZTRÁLT TAG</span>') +
-                            (isFresh ? ' <span class="reg-badge" style="color:#fbbf24; border-color:rgba(251,191,36,0.45); background:rgba(251,191,36,0.14);">ÚJ REGISZTRÁCIÓ</span>' : '') +
-                        '</div>' +
-                        '<div style="display:flex; align-items:center; gap:6px;">' +
-                            dutyPill +
-                            (!isOwn ? '<button type="button" class="mini-btn btn-red" onclick="deleteProfile(\'' + u.id + '\')">Törlés</button>' : '') +
-                        '</div>' +
-                    '</div>' +
-                    '<div style="font-size:12px; color:#cbd5e1; margin-top:6px;">' +
-                        'Rang: <strong style="color:#67e0ff;">' + (u.rank || "Probationary Detective") + '</strong>  •  ' +
-                        'Regisztráció: <span>' + regStr + '</span>  •  ' +
-                        'Forrás: <span>' + (u.registeredBy || "Regisztráció") + '</span>' +
-                    '</div>' +
-                '</div>';
-            }
-
-            if (shownCount === 0) {
-                allBox.innerHTML = '<p style="color:#889eb3; font-size:13px;">Nincs találat a keresésre.</p>';
-            } else {
-                allBox.innerHTML = html;
-            }
         }
 
         function addCase() {
@@ -2068,8 +1747,7 @@
                 return;
             }
 
-            var list = loadCases();
-            list.unshift({
+            var newCase = {
                 id: "CID-" + Math.floor(1000 + Math.random() * 9000),
                 title: title,
                 suspect: suspect,
@@ -2077,9 +1755,17 @@
                 details: details,
                 by: activeUser.icName + " (" + activeUser.dcName + ")",
                 status: "NYITOTT",
-                date: new Date().toLocaleString("hu-HU")
-            });
-            saveCases(list);
+                date: new Date().toLocaleString("hu-HU"),
+                createdAt: Date.now()
+            };
+
+            memCases.unshift(newCase);
+            if (useFirebase) {
+                dbRef.child("cases/" + newCase.id).set(newCase);
+            } else {
+                saveLocalFallback();
+                renderCases();
+            }
 
             document.getElementById("caseTitle").value = "";
             document.getElementById("caseSuspect").value = "";
@@ -2087,25 +1773,34 @@
         }
 
         function toggleCase(id) {
-            var list = loadCases();
-            for (var i = 0; i < list.length; i++) {
-                if (list[i].id === id) {
-                    list[i].status = list[i].status === "NYITOTT" ? "LEZÁRT" : "NYITOTT";
-                }
+            var target = memCases.find(function(c) { return c.id === id; });
+            if (!target) return;
+            target.status = target.status === "NYITOTT" ? "LEZÁRT" : "NYITOTT";
+
+            if (useFirebase) {
+                dbRef.child("cases/" + id + "/status").set(target.status);
+            } else {
+                saveLocalFallback();
+                renderCases();
             }
-            saveCases(list);
         }
 
         function deleteCase(id) {
             if (!confirm("Biztosan törlöd ezt az aktát?")) return;
-            var list = loadCases().filter(function(c) { return c.id !== id; });
-            saveCases(list);
+            memCases = memCases.filter(function(c) { return c.id !== id; });
+
+            if (useFirebase) {
+                dbRef.child("cases/" + id).remove();
+            } else {
+                saveLocalFallback();
+                renderCases();
+            }
         }
 
         function renderCases() {
             var q = document.getElementById("caseSearch").value.toLowerCase();
             var container = document.getElementById("casesContainer");
-            var list = loadCases().filter(function(c) {
+            var list = memCases.filter(function(c) {
                 return c.id.toLowerCase().indexOf(q) !== -1 ||
                        c.title.toLowerCase().indexOf(q) !== -1 ||
                        c.suspect.toLowerCase().indexOf(q) !== -1 ||
@@ -2141,6 +1836,11 @@
             }
             container.innerHTML = html;
         }
+
+        // Indítás
+        initDataSync();
+        applyHiddenLastNameToLogin();
+        ensureDutyTicker();
     </script>
 </body>
 </html>
